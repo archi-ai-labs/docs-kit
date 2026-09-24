@@ -82,11 +82,11 @@ Một phiên executor mang trọn một chuỗi khi nó mở phiếu đầu bằ
 việc phiên nào mang chuỗi do prompt quyết định, nên cờ `--chain` chỉ nằm trong
 prompt chuỗi. Phiếu không ai xâu vào chuỗi là chuỗi một phần tử, nên nó vẫn đi
 một phiên như trước. Title luôn chỉ đúng một phiếu,
-là phiếu cây đang giữ, và thêm đoạn `<đầu>→<cuối>` để biết phiếu thuộc chuỗi
-nào:
+là phiếu cây đang giữ, và thêm đoạn `<đầu>→<cuối>` sau ô gốc để biết phiếu
+thuộc chuỗi nào:
 
 ```
-<repo> · e1 · b333 · 332→336 · processing · crew/executor
+<repo> · executor · b333 · d009 · 332→336 · e1 · processing
 ```
 
 | Lệnh | Chuỗi đổi gì |
