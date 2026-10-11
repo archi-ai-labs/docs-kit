@@ -5,6 +5,47 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions live in `.claude-plugin/plugin.json` (the single source of truth
 for the plugin version — the renderer stamps it into every generated page).
 
+## [0.45.1] — 2026-10-11
+
+The two skills Claude loads on its own cost about 138 tokens in every session
+instead of about 264, inside the 150-token budget of the archi-ai-labs
+COMMUNITY-PLUGIN-STANDARD §6.2, and CI now holds that budget. Who can load which
+skill is unchanged: `brief` and `explain` stay open, the other nine stay closed.
+
+### Fixed — the always-on cost was over budget and nothing measured it
+
+Measured with the corrected §6.2 command (agent-marketplace bd4d2e6), which reads
+the frontmatter only and skips YAML comments: `brief` was 451 characters and
+`explain` 567, against a 400-character cap for an open skill (§6.4), and the two
+together came to 1,056 bytes, about 264 tokens. The README still claimed about
+400, a figure from the older measurement that also counted the eight comment
+lines in `brief`'s frontmatter.
+
+| Skill | Before | After |
+|---|---|---|
+| `brief` | 451 chars | 261 chars |
+| `explain` | 567 chars | 263 chars |
+| Both, as §6.2 prints them | 1,056 bytes ≈ 264 tokens | 552 bytes ≈ 138 tokens |
+
+Both descriptions keep their triggers. `brief` still fires when the user is about
+to hand work off, above all while decisions are open. `explain` keeps both of its
+scopes, a layer-2 document or chain and how this repo's own tooling works, and
+its new "Use only when" does the job of the old closing clause that every other
+topic waits to be typed. EXECUTION §7 had named only the first scope since the
+second was added in 0.26.3, and now names both.
+
+### Changed — CI measures what reaches context
+
+`The always-loaded surface never grows` measured every description with a regex
+that ran on through comment lines, and labelled the 3,500-byte sum "always in
+context". Only an open skill's description is (§6.1); a closed one shows in the
+`/` menu. The step now parses frontmatter the way §6.2 does and checks three more
+things: the open skills together stay at or under 600 bytes (150 tokens), each
+open description stays at or under 400 characters, and the open skills are
+exactly `brief` and `explain`, the roster the README invariants name. The
+3,500-byte cap on the sum of all eleven is unchanged; that sum now reads 2,481,
+of which 660 bytes used to be `brief`'s comments.
+
 ## [0.45.0] — 2026-10-01
 
 The planner splits tickets by how hard the work is, not by how many files it

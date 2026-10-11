@@ -16,7 +16,8 @@ an Issue, and what a machine can check, a script checks.
 **Requirements:** Claude Code **v2.1.154+** (older versions install the plugin
 switched on) and **Python 3.9+** for the renderer and the hooks. Without Python
 the hooks stay silent and the renderer skips with a message. Always-on context
-cost: **about 400 tokens**.
+cost: **about 140 tokens**, the descriptions of `brief` and `explain`, the only
+skills Claude loads on its own; CI fails the build above 150.
 
 **Menu:** [Install](#-install) · [Usage](#-usage) · [The model](#-the-model) · [Crew](#-crew) · [Generated views](#-generated-views) · [Enforcement](#-enforcement) · [Upgrade](#-upgrade-a-repo) · [Uninstall](#-uninstall) · [For maintainers](#-for-maintainers) · [Roadmap](#-roadmap)
 

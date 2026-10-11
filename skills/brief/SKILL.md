@@ -1,6 +1,6 @@
 ---
 name: brief
-description: Turn settled decisions into a delegation prompt for a coding agent, gating on a decision-freeze check first. In a repo that uses the docs-kit three-layer model it also records the work as an Issue and routes it through Layer 2 before the prompt is written. Use whenever the user is about to hand work to another agent or a teammate — a prompt, a spec, a work brief, a handover — and especially when they ask for one while key decisions are still open.
+description: Write a delegation prompt for another agent or a teammate once its decisions are settled; in a docs-kit repo, file the work as an Issue first. Use when the user is about to hand work off (prompt, spec, brief, handover), above all while decisions are still open.
 # Both fields are load-bearing, and they fix two DIFFERENT surfaces — never drop
 # one as redundant. In the terminal CLI, picking a command from the / menu submits
 # it immediately unless the skill declares `arguments` with at least one name; only

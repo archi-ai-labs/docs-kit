@@ -1202,17 +1202,45 @@ jobs:
               if n > cap:
                   print("::error::%s is %d bytes, cap %d — cut something before adding." % (rel, n, cap))
                   bad = 1
-          # The skill descriptions are the only part of a skill always in context.
-          total = 0
+          # A skill's description and when_to_use are measured the way
+          # COMMUNITY-PLUGIN-STANDARD §6.2 measures them: frontmatter lines only,
+          # folded lines included, `#` comments skipped (YAML drops them, and
+          # brief's eight comment lines once made up 660 of this sum).
+          # Every description shows in the / menu; only an open skill's (no
+          # disable-model-invocation) sits in every session's context.
+          def listed(p):
+              fm, on, out = p.read_text(encoding="utf-8").split("\n")[1:], False, ""
+              for line in fm:
+                  if line == "---":
+                      break
+                  if re.match(r"[a-z_-]+:", line):
+                      on = bool(re.match(r"(description|when_to_use):", line))
+                  if on and not line.startswith("#"):
+                      out += line + "\n"
+              closed = re.search(r"^disable-model-invocation: *true", "\n".join(fm[:fm.index("---")]), re.M)
+              return out, not closed
+          total, always, opened = 0, 0, []
           for p in sorted(pathlib.Path("skills").glob("*/SKILL.md")):
-              m = re.search(r"^description:\s*(.+?)\n(?=[a-z-]+:|---)",
-                            p.read_text(encoding="utf-8"), re.S | re.M)
-              total += len(m.group(1).encode()) if m else 0
-          print("  %s %-36s %6d / %6d  (%s)"
-                % ("ok " if total <= 3500 else "OVER", "sum of skill descriptions",
-                   total, 3500, "always in context, all skills"))
-          if total > 3500:
-              print("::error::skill descriptions total %d bytes, cap 3500." % total)
+              text, is_open = listed(p)
+              total += len(text.encode())
+              if is_open:
+                  opened.append(p.parent.name)
+                  always += len(text.encode())
+                  value = re.sub(r"^(description|when_to_use): *", "", text, flags=re.M).strip()
+                  if len(value) > 400:
+                      print("::error::%s is open and its description is %d characters, cap 400 (§6.4)." % (p, len(value)))
+                      bad = 1
+          for label, n, cap, why in (
+                  ("sum of skill descriptions", total, 3500, "all skills, shown in the / menu"),
+                  ("open skills (always-on)", always, 600, "in every session; 150 tokens, §6.2")):
+              print("  %s %-36s %6d / %6d  (%s)" % ("ok " if n <= cap else "OVER", label, n, cap, why))
+              if n > cap:
+                  print("::error::%s is %d bytes, cap %d." % (label, n, cap))
+                  bad = 1
+          # Which skills Claude may load on its own is a decision (README
+          # invariants, standard §6.3), never a side effect of a frontmatter edit.
+          if opened != ["brief", "explain"]:
+              print("::error::skills open to Claude are %s; the roster is brief and explain." % opened)
               bad = 1
           sys.exit(bad)
           EOF

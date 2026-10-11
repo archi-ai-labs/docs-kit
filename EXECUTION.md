@@ -845,10 +845,10 @@ the true count was **0**. A 5-second query pointed the other way the whole
 time. Right number, wrong reading, and four good-looking diagrams laundered it.
 
 The gate-1 + gate-2 method is also packaged as a skill, `/docs-kit:explain
-<topic>`. The model may invoke it on its own for one scope only — explaining
-a layer-2 document or chain (Issue, Backlog, Proposal, Decision) — and every
-other topic waits to be typed; `gates.md` in stamped repos keeps the law and
-points there for the method.
+<topic>`. The model may invoke it on its own for two scopes only — a layer-2
+document or chain (Issue, Backlog, Proposal, Decision), and how a piece of this
+repo's own tooling works — and every other topic waits to be typed; `gates.md`
+in stamped repos keeps the law and points there for the method.
 
 ## 8. Enforcement — three hooks, warn first, block by flag
 
