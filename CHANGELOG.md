@@ -5,6 +5,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions live in `.claude-plugin/plugin.json` (the single source of truth
 for the plugin version — the renderer stamps it into every generated page).
 
+## [0.45.1] — 2026-10-11
+
+The templates, `STANDARD.md` and the renderer stop writing "nguồn sự thật", a
+word-by-word rendering of "source of truth". Edited native Vietnamese almost
+never uses it (two hits, both in one translated article), while agents had
+copied it from these templates into every scaffolded repo: it accounts for 142
+of the 153 avoid-list errors the master-language linter found across the
+author's projects.
+
+### Changed
+
+- `templates/docs/02_architecture/architecture.md` and the matching example in
+  `STANDARD.md`: the postgres component reads "nơi lưu dữ liệu chuẩn sau khi
+  commit".
+- `templates/docs/README.md`: the generated views "sinh lại bằng
+  `/docs-kit:docs-render`, còn bản gốc vẫn là markdown".
+- `templates/crew/docs/roles.md`: the title and `crew status` are "căn cứ chính
+  thức", and the sidebar group is only how they are shown.
+- `scripts/docs_render.py`: the lede of `current.html` and `index.html` names the
+  markdown files as "bản gốc"; the `current.html` lede also loses its em dash.
+  `design/sample-current.html` and `design/sample-index.html` are regenerated
+  and differ only in those two sentences and the version stamp.
+
+Repos scaffolded before this release keep their text until it is edited.
+
 ## [0.45.0] — 2026-10-01
 
 The planner splits tickets by how hard the work is, not by how many files it

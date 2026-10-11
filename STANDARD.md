@@ -251,7 +251,7 @@ so this grammar never nests:
 ```yaml
 components:
   - engine `src/engine/match.go` — khớp lệnh limit/market, order book trong RAM
-  - store [db] `deploy/pg/` — postgres, nguồn sự thật sau khi commit
+  - store [db] `deploy/pg/` — postgres, nơi lưu dữ liệu chuẩn sau khi commit
 ```
 
 `[kind]` is one of `db` · `queue` · `ui` · `svc` (default). The backticked path

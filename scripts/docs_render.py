@@ -3181,7 +3181,7 @@ def build_current(ctx, docs, data):
     parts = ['<p class="kicker">Layer 1 · Foundation — state</p>',
              "<h1>Foundation — current state</h1>",
              '<p class="lede">Products, roadmap và architecture đúng như đang được ghi trong '
-             "<code>docs/</code>. Trang này sinh tự động — markdown mới là nguồn sự thật.</p>",
+             "<code>docs/</code>. Trang này sinh tự động, còn bản gốc là markdown.</p>",
              '<div class="meta-row">%s</div>' % "".join(meta),
              # a Layer 1 sheet spends one hue — plus redline for every amendment it carries
              hue_rule([("l1", len(products) + len(comps), "foundation entries"),
@@ -3922,7 +3922,7 @@ def build_index(ctx, docs, data, audit, latest_rev, check_result):
         '<p class="kicker">docs / overview</p>'
         "<h1>%s — documentation</h1>"
         '<p class="lede">Bản đồ sinh tự động của toàn bộ <code>docs/</code>. Bản rút gọn 30 giây nằm ở '
-        '<a href="README.md">README.md</a>; các file markdown luôn là nguồn sự thật.</p>'
+        '<a href="README.md">README.md</a>; bản gốc luôn là các file markdown.</p>'
         '<div class="meta-row">%s</div>'
         "%s"
         '<div class="plot" style="margin:28px 0 0">%s'

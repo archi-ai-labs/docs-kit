@@ -23,7 +23,7 @@ component, cú pháp phẳng — **không lồng nhau**:
 ```yaml
 components:
   - engine `src/engine/match.go` — khớp lệnh limit/market, order book giữ trong RAM
-  - store [db] `deploy/pg/` — postgres, nguồn sự thật sau khi commit
+  - store [db] `deploy/pg/` — postgres, nơi lưu dữ liệu chuẩn sau khi commit
   - jobs [queue] `src/worker/` — worker nền, retry có backoff
 ```
 

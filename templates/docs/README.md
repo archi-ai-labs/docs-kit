@@ -86,7 +86,7 @@ neo vốn đã nằm trong markdown. Stop hook đọc nó để biết một fil
 không, nên file nào không ai nhận thì hook im lặng.
 
 Ba file HTML (`index.html`, `current.html`, `changes.html`) là read model cho người.
-Cả năm đều sinh lại bằng `/docs-kit:docs-render`; markdown vẫn là nguồn sự thật.
+Cả năm đều sinh lại bằng `/docs-kit:docs-render`, còn bản gốc vẫn là markdown.
 
 **`INDEX.md` cũ nguy hiểm hơn `INDEX.md` không có**, vì agent tin nó. `MAP.tsv` cũ còn
 khó thấy hơn: nó không tạo cảnh báo sai mà làm cảnh báo **biến mất**, và một phiên
