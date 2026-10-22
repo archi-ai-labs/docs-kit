@@ -331,7 +331,8 @@ docs-kit/
 ├── scripts/
 │   ├── docs_*                   #   validate, scaffold, render, close, archive,
 │   │                            #   profile, detect, feedback
-│   ├── crew_*                   #   crew scaffold, knobs, CLAUDE.md snippet, crew_test.sh
+│   ├── crew_*                   #   crew scaffold, knobs, CLAUDE.md snippet, title name,
+│   │                            #   crew_test.sh
 │   └── hook_*                   #   one .sh wrapper + one .py worker per hook
 ├── templates/
 │   ├── docs/                    #   the full 17-folder tree; a profile takes a subset

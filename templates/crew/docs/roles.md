@@ -83,23 +83,30 @@ vai cho một vai không tồn tại là một sự thật sai nằm trong repo.
 
 ## Tên phiên là phần nhìn thấy được của mũ
 
-Văn phạm chung là `<repo> · <vai> · <nhiệm vụ>`: tên project, rồi vai, rồi việc
-đang làm. Mũ không có việc cụ thể thì dừng ở vai.
+Văn phạm chung là `<tên> · <vai> · <nhiệm vụ>`: tên project, rồi vai, rồi việc
+đang làm. Mũ không có việc cụ thể thì dừng ở vai. Executor là ngoại lệ duy nhất:
+ô thứ hai của nó là **chỗ** (`e1`, `main`) thay cho chữ `executor`, vì chỉ
+executor mới có chỗ ngồi.
+
+`<tên>` là khoá `crew.title_name` trong `.docs-kit.json` khi repo có đặt, ví dụ
+`"LWF"` cho `long-wave-finder`, và là tên thư mục repo khi không đặt. Khoá này
+chỉ đổi title phiên; đường dẫn cây `<repo>-e<k>` và tên nhóm sidebar vẫn theo tên
+thư mục.
 
 | Loại phiên | Tên | Ví dụ |
 |---|---|---|
-| phiên executor trong pool | `<repo> · executor · b<nnn> · <gốc> · e<k> · <trạng thái>` | `lop-hoc-zalo · executor · b157 · d009 · e1 · processing` |
-| phiên executor mang chuỗi | `<repo> · executor · b<nnn> · <gốc> · <đầu>→<cuối> · e<k> · <trạng thái>` | `lop-hoc-zalo · executor · b334 · d009 · 332→336 · e1 · processing` |
-| phiên executor fast-pair | `<repo> · executor · b<nnn> · <gốc> · main · <trạng thái>` | `lop-hoc-zalo · executor · b010 · i020 · main · processing` |
-| planner chủ đề | `<repo> · planner · <gốc> <mô tả>` | `lop-hoc-zalo · planner · d009 layer-1-noi-dung-su-that` |
-| phiên mũ không có việc cụ thể | `<repo> · <vai>` | `lop-hoc-zalo · navigator` |
+| phiên executor trong pool | `<tên> · e<k> · b<nnn> · <gốc> · <trạng thái>` | `lop-hoc-zalo · e1 · b157 · d009 · processing` |
+| phiên executor mang chuỗi | `<tên> · e<k> · b<nnn> · <gốc> · <đầu>→<cuối> · <trạng thái>` | `lop-hoc-zalo · e1 · b334 · d009 · 332→336 · processing` |
+| phiên executor fast-pair | `<tên> · main · b<nnn> · <gốc> · <trạng thái>` | `lop-hoc-zalo · main · b010 · i020 · processing` |
+| planner chủ đề | `<tên> · planner · <gốc> <mô tả>` | `lop-hoc-zalo · planner · d009 layer-1-noi-dung-su-that` |
+| phiên mũ không có việc cụ thể | `<tên> · <vai>` | `lop-hoc-zalo · navigator` |
 
-Tên repo đứng trước để danh sách phiên tự gom theo dự án. Các phần còn lại đều
+Tên project đứng trước để danh sách phiên tự gom theo dự án. Các phần còn lại đều
 đọc từ git và từ phiếu chứ không gõ tay: nhánh cho biết phiếu nào, `source_ref`
 của phiếu cho biết **gốc** (tài liệu mà phiếu phục vụ: `d009` là DECISION-009,
 `i020` là ISSUE-020), tên cây cho biết executor nào, trailer cho biết trạng
-thái. Số phiếu đứng ngay sau vai, vì danh sách phiên cắt title dài ở cuối, và
-phần đứng trước là phần còn đọc được. Ô chỗ là **nơi session đang ngồi**: `e<k>`
+thái. Số phiếu đứng ngay sau ô thứ hai, vì danh sách phiên cắt title dài ở
+cuối, và phần đứng trước là phần còn đọc được. Ô chỗ là **nơi session đang ngồi**: `e<k>`
 khi nó ở một cây trong pool, `main` khi đó là phiếu fast-pair làm thẳng ở cây chính.
 Phiếu không có `source_ref` đọc được thì title bỏ ô gốc, chứ lệnh không từ chối.
 
@@ -107,7 +114,7 @@ Phiếu không có `source_ref` đọc được thì title bỏ ô gốc, chứ 
 trong title, kèm phần mô tả lấy từ tên file của tài liệu gốc
 (`scripts/crew name planner d009`). Nhìn `b157 · d009` là biết phải quay lại
 planner nào; không planner nào mang token đó thì quay về planner chung
-`<repo> · planner`.
+`<tên> · planner`.
 Mỗi chuỗi phiếu có một phiên riêng, và phiếu không nằm trong chuỗi nào là chuỗi
 một phần tử (`tickets.md`). Phiên sinh ra ở `processing`, kết thúc ở `finished`,
 và title luôn chỉ đúng một phiếu, là phiếu cây đang giữ.
@@ -137,7 +144,8 @@ việc này do chính phiên làm, theo đúng các bước sau:
 
 1. Chạy `scripts/crew name <vai> [<số phiếu>|<gốc>] --group`. Lệnh in một hoặc
    hai tên nhóm, nhóm hợp nhất đứng đầu: nhóm của chủ đề (`<repo> · d009 …`),
-   rồi nhóm của project (`<repo>`).
+   rồi nhóm của project (`<repo>`). Tên nhóm luôn theo tên thư mục repo, kể cả
+   khi repo đã đặt `crew.title_name`.
 2. Liệt kê các nhóm đang có bằng công cụ của app, rồi chuyển **chính phiên này**
    vào nhóm đầu tiên trong danh sách lệnh in ra mà đã tồn tại.
 3. Không nhóm nào tồn tại thì bỏ qua bước này. Đừng tạo nhóm project: nếu người

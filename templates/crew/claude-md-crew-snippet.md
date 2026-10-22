@@ -11,9 +11,9 @@ có nhánh.
 **Executor là cây thường trực** `../<repo>-e<k>`, dựng một lần rồi dùng lại qua
 nhiều phiếu. Nhánh nó đang mở là phiếu nó giữ, HEAD tách rời là nó rảnh.
 
-**Title phiên** `<repo> · executor · b<nnn> · <gốc> · <chỗ> · <trạng thái>`,
-do `crew name executor` tự đọc: gốc từ `source_ref` (`d009`), chỗ là `e<k>` hoặc
-`main` (fast-pair). Trạng thái đi `processing` → `finishing` (commit mang trailer
+**Title phiên** `<tên> · <chỗ> · b<nnn> · <gốc> · <trạng thái>`,
+do `crew name executor` tự đọc: chỗ là `e<k>` hoặc `main` (fast-pair), gốc từ
+`source_ref` (`d009`). Trạng thái đi `processing` → `finishing` (commit mang trailer
 **và** cây sạch) → `finished` (phiếu đã đóng sổ); chạy lại lệnh sau mỗi lần đổi.
 
 **Lệnh:** `scripts/crew new <nnn>` giao phiếu cho một executor rảnh (nhánh

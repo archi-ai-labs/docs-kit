@@ -9,9 +9,9 @@ phiếu nên nó mang địa chỉ executor:
 BACKLOG-157                                 phiếu (docs/23_backlog/)
 work/b157                                   nhánh
 BACKLOG-157                                 chủ khoá (crew lock acquire … 157)
-<repo> · executor · b157 · d009 · e1 · …    tên phiên (d009 là gốc, đọc từ source_ref;
+<tên> · e1 · b157 · d009 · …                tên phiên (d009 là gốc, đọc từ source_ref;
                                             fast-pair thì e1 → main; phiếu trong
-                                            chuỗi thêm đoạn 157→160 trước e1)
+                                            chuỗi thêm đoạn 157→160 sau d009)
 ../<repo>-e1                                cây của executor (dùng lại)
 ```
 
@@ -87,7 +87,7 @@ là phiếu cây đang giữ, và thêm đoạn `<đầu>→<cuối>` sau ô g�
 thuộc chuỗi nào:
 
 ```
-<repo> · executor · b333 · d009 · 332→336 · e1 · processing
+<tên> · e1 · b333 · d009 · 332→336 · processing
 ```
 
 | Lệnh | Chuỗi đổi gì |

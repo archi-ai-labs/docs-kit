@@ -40,6 +40,21 @@ Chỉ thêm núm khi mục "Chỉnh ngưỡng theo số đo" bên dưới cho ra
 Bảng giá trị khi vắng mặt nằm ở EXECUTION §9, và `/docs-kit:crew-update` đề nghị
 xoá những núm đang ghi đúng bằng mặc định.
 
+## Tên ngắn cho title phiên
+
+Mọi title phiên mở đầu bằng tên thư mục repo. Repo có tên thư mục dài hơn 10 ký
+tự thì crew-init hỏi một tên ngắn, ví dụ `"LWF"` cho `long-wave-finder`, và ghi
+vào `crew.title_name`; repo dựng trước 0.46.0 được crew-update hỏi một lần. Khoá
+chỉ đổi title phiên, còn đường dẫn cây `<repo>-e<k>`, thư mục `<repo>-crew` và
+tên nhóm sidebar vẫn theo tên thư mục, nên nhóm đã có không phải đổi tên.
+
+Giá trị hợp lệ dài 1–10 ký tự, nằm trên một dòng, không chứa dấu `·` và không có
+khoảng trắng ở hai đầu. Tên thư mục cũng hợp lệ, và đó là cách ghi lựa chọn "giữ
+tên dài" để crew-update không hỏi lại. Giá trị khác thì `crew` dùng lại tên thư
+mục và in `[name:title_name]`. Đổi khoá bằng tay xong thì đổi title các phiên
+đang mở theo `scripts/crew name … --want`; phiên nào bị bỏ sót thì hook
+title-nag nhắc ở lượt kế tiếp của phiên đó.
+
 ## Hai luật cho phần cấp phát executor
 
 - `link` chỉ dành cho thứ **chỉ-đọc**; thứ gì phiếu có sửa thì `copy`, còn

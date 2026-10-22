@@ -30,10 +30,12 @@ five, verbatim:
 | Branch | `work/b<nnn>` | `work/b157` |
 | Lock owner | full id | `crew lock acquire e2e-harness 157` → owner `BACKLOG-157` |
 | Executor tree | `../<repo>-e<k>` | `../myapp-e1` |
-| Session name | `<repo> · executor · b<nnn> · [<subject> ·] [<first>→<last> ·] <e<k>\|main> · <state>` | `myapp · executor · b157 · d009 · e1 · processing` |
+| Session name | `<name> · <e<k>\|main> · b<nnn> · [<subject> ·] [<first>→<last> ·] <state>` | `myapp · e1 · b157 · d009 · processing` |
 
 `<nnn>` is the zero-padded number exactly as it appears in `id:` — `crew`
-normalizes `crew new 42` to `b042`.
+normalizes `crew new 42` to `b042`. `<name>` is `crew.title_name` when the repo
+sets one (§9) and the folder name otherwise; it reaches session titles only, never
+a path or a sidebar group, so `<repo>` in the tree row stays the folder.
 
 Two addresses, and one thing joins them. The ticket number reaches the ticket,
 its branch and its locks; the executor index reaches the tree and the session
@@ -135,7 +137,7 @@ lone ticket. With both in place:
 |---|---|
 | `crew new <nnn> [--chain]` | refuses with `[new:after]` until the predecessor has landed on the dev branch (closer on dev, or doc `done`), and says whether the session holding the predecessor carries the chain; `--chain` makes this session carry it from `<nnn>` on |
 | `crew done <nnn>` | for a session carrying the chain, when a ticket runs after this one, the tree goes **straight** from `work/b<this>` to `work/b<next>`, cut from the dev branch that now holds this merge, and prints the chain's progress line; `--park` ends the chain session here instead. A session that opened the ticket without `--chain` gets a park tagged `[done:alone]` that names `scripts/crew new <next> --chain`. The carrying session's last `crew done` prints the tickets it carried, each with the sha that closed it and its logged size, for the final report |
-| `crew name executor` | adds `<first>→<last> ·` after the subject: `myapp · executor · b334 · d009 · 332→336 · e1 · processing` |
+| `crew name executor` | adds `<first>→<last> ·` after the subject: `myapp · e1 · b334 · d009 · 332→336 · processing` |
 | `crew status` | a `chains:` block: what landed, who holds which ticket (`(this ticket only)` when that session does not carry the chain), what is queued, and an arrow when no session carries a chain that has a ticket ready, with `--chain` when more than one ticket is left |
 | `crew wait <nnn> [<nnn>…]` (0.43.0) | blocks until every ticket named has landed, by the same `landed` test `crew new` gates on, and no tree still holds its branch; then prints each ticket whose `after_ref` names one of them, with the tree the chain's session took it into or the command that opens it. Polls the local dev branch every 30s, with no timeout |
 
@@ -331,12 +333,14 @@ of 78 MB, while 60 of 62 tickets ran with no brief file at all. Crew now copies
 nothing from `briefs/`, because the ticket reaches every tree through git.
 
 **A hat is only worn if the session list shows it.** Every session title reads
-`<repo> · <role> [· <task>]`: the project, then the hat, then what it is working
-on. An executor's task is its ticket (§1); a hat working one ticket takes it as
-`<repo> · tester · b157`; a subject planner takes its document,
-`<repo> · planner · d009 <slug>`; a hat with nothing in hand stops at the role.
-The repo leads so any session list sorts by project, and the fixed part leads
-the optional one, so a hat with no task is the head of the same title with one.
+`<name> · <role> [· <task>]`: the project, then the hat, then what it is working
+on. A hat working one ticket takes it as `<name> · tester · b157`; a subject
+planner takes its document, `<name> · planner · d009 <slug>`; a hat with nothing
+in hand stops at the role. The executor is the one hat whose second field is its
+place instead of its role, `<name> · e1 · b157 · …` (§1), because only an
+executor has a place. The project leads so any session list sorts by project, and
+the fixed part leads the optional one, so a hat with no task is the head of the
+same title with one.
 The ticket keeps the §1 token verbatim — `b157`, the same string the worktree
 and the branch carry. `crew name <role> [<nnn>|<subject>]` compares the running
 session against that grammar and exits 1 when it does not match; `steward.md`
@@ -350,6 +354,18 @@ keeps its head: the ticket sits at characters 31–34 of
 `long-wave-finder · executor · b015 · d009 · e1 · processing`, close to the 25–28
 it had before. A title still in the old grammar is carried over by title-nag (§8).
 
+0.46.0 cut both fixed parts (issue #7, reported as FEEDBACK-011). On 44 executor
+titles in the 0.42 grammar across four repos the median was 57 characters and the
+state word started at character 50, and the reporting repo saw the sidebar cut
+exactly that word. `executor` was 11 characters of every one of them and said
+nothing the place did not, so the place took the role's field and the ticket
+still follows at once. The folder name was the other fixed cost: in a sidebar
+group already named after it, `long-wave-finder · ` is 19 characters of
+repetition, so `crew.title_name` replaces it in titles (§9). In that
+repo the median title goes from 57 to 33 characters and the state word from
+character 50 to 26. Title-nag reads the place as the executor and carries every
+0.42 title over once (§8).
+
 **The subject is the way back to the planner.** Measured 2026-09-24 on four
 repos: with several planners open, every one of them was titled
 `<repo> · crew/planner`, and from a `b<nnn>` alone the user could not tell which
@@ -357,8 +373,8 @@ one to go back to. The link already existed in every ticket — `source_ref`, wh
 the validator already resolves — and nothing showed it. So the executor title
 carries the source as a token, a planner working one subject carries the same
 token plus the words its document's file name already holds
-(`crew name planner d009` → `<repo> · planner · d009 co-vi-the-theo-von-hien-tai`),
-and a token no planner wears means the general planner, `<repo> · planner`. The
+(`crew name planner d009` → `<name> · planner · d009 co-vi-the-theo-von-hien-tai`),
+and a token no planner wears means the general planner, `<name> · planner`. The
 words are read, not typed, and an id with no document behind it is refused.
 
 Four other keys were considered and dropped:
@@ -399,6 +415,13 @@ user's own sidebar on 2026-09-24 set the rules:
 Moving a pinned session into a group unpins it, so a pinned session is left where
 it is. The title and `crew status` stay the source of truth; a group is only how
 the desktop shows them.
+
+A group is found by its exact name, so `--group` prints names that start with
+the folder name even when `crew.title_name` is set. The groups users already made
+carry the folder name, and a `--group` line on the short name would leave every
+new session outside them without a word. The first Decision on issue #7 had each
+repo rename its groups by hand when it set the key; the user reversed that before
+release, so no group ever has to be renamed.
 
 **It reads the session TITLE, and the difference is not cosmetic.** A session
 carries two labels: a `name` in the live entry `~/.claude/sessions/<pid>.json`,
@@ -897,6 +920,14 @@ unless the repo opts in (a `.docs-kit.json` whose `crew` key exists).
    still in the pre-0.42 grammar is a crew title by its marker, and gets one nag
    that says so and carries it into the new grammar.
 
+   Since 0.46.0 an executor's second field is its place, which no role file
+   names: `e2` fails the role pattern on its digit and `main` finds no role, so
+   both would be silent. The hook therefore reads a place followed by a ticket
+   (`e<k>`, `e?` on a chip, or `main`, then `b<nnn>`) as the executor before it
+   tries a role. A 0.42–0.45 executor title still reads as the role `executor`
+   and gets one nag into the new grammar; a title on the folder name in a repo
+   that has since set `crew.title_name` gets one onto the new name.
+
    **Known hole, stated rather than discovered:** `--want` is exactly what the
    `[name:place]` guard refuses for a `fast`/`full` ticket named from the main
    tree, so the hook goes quiet in the very case a nag would help most — a
@@ -968,6 +999,7 @@ key is absent:
 | `wait_budget_min` | no, knob | `30` |
 | `draw_tools` | no, knob | `["mcp__visualize__show_widget", "Artifact"]` |
 | `resetup_when` | no, knob | the seven usual lockfiles (§2) |
+| `title_name` | only when the folder name is longer than 10 characters; crew-update offers it once | the main tree's folder name |
 
 **Knobs stay absent until a measurement asks for one** (`setup.md` says which).
 A present key outranks the default forever, so a knob written at its default is
@@ -982,6 +1014,19 @@ release, and `setup.md` tells people to flip it in place.
 
 `draw_tools` names drawing tools only; a picture file sent to render opens the
 explain-gate whatever the list says (§8).
+
+`title_name` is the short name that leads every session title (§1, §5), for a
+repo whose folder name is long: `"LWF"` for `long-wave-finder`. It never reaches a
+path or a sidebar group. A valid value is 1–10 characters on one line, with no
+`·` and no outer spaces, or the folder name itself; anything else would split the
+title in the wrong place or put the cut back where it was, so `crew` uses the
+folder name and prints `[name:title_name]` on stderr. It is not a knob, because
+its absent value is a fact about each repo rather than a kit default a release
+could retune. crew-init asks for it when the folder name is longer than 10
+characters, and crew-update offers it once to a repo stamped before 0.46.0; both
+read `scripts/crew_title_name.py`, which holds the threshold and proposes the
+initials (`long-wave-finder` → `LWF`). "Keep the long name" is written as the
+folder name itself, which is what stops crew-update from asking again.
 
 `/docs-kit:crew-init` writes this key (asking, never guessing — the docs-init
 asymmetry of §9.3), stamps `scripts/crew`, `.claude/crew/*.md` and

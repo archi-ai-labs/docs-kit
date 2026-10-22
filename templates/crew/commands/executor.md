@@ -14,9 +14,8 @@ cây nào; rồi `scripts/crew name executor` ngay sau đó. Xanh thì làm ti�
 đặt lại title rồi chạy lại.
 
 Title gồm các phần lệnh tự đọc từ git và từ phiếu, bạn không truyền gì cả:
-`<repo> · executor · b157 · d009 · e1 · processing` — nhánh bạn mở, tài liệu gốc
-mà phiếu phục vụ (`source_ref`, ở đây là DECISION-009), cây bạn ngồi, và trạng
-thái. Ô gốc là thứ cho người dùng biết phải quay lại planner nào. Phiếu nằm trong
+`<tên> · e1 · b157 · d009 · processing` — cây bạn ngồi, nhánh bạn mở, tài liệu
+gốc mà phiếu phục vụ (`source_ref`, ở đây là DECISION-009), và trạng thái. Ô gốc là thứ cho người dùng biết phải quay lại planner nào. Phiếu nằm trong
 một chuỗi (`after_ref:`) thì title có thêm đoạn `<đầu>→<cuối>` sau ô gốc, ví dụ
 `b333 · d009 · 332→336`, và đoạn đó cũng do lệnh tự đọc từ các phiếu. Phiên sinh
 ra ở `processing`, **đổi sang `finishing` ngay khi bạn

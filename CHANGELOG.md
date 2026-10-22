@@ -5,6 +5,62 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions live in `.claude-plugin/plugin.json` (the single source of truth
 for the plugin version — the renderer stamps it into every generated page).
 
+## [0.46.0] — 2026-10-22
+
+An executor's title starts with where it runs instead of the word `executor`, and
+a repo whose folder name is long gets asked for a short name to lead every session
+title.
+
+### Changed — the executor title and the name in front of every title (FEEDBACK-011, issue #7)
+
+A repo running crew reported that the sidebar cut its session titles, and that
+the cut fell on the state word, the one field a user scans to see whether a
+ticket is done. Two parts of every title were fixed by the kit: the repo folder
+name, and in executor titles the word `executor`, although the place field
+(`e1`, `main`) already says the same thing because no other hat has a place. The
+reporter's planner retitled itself by hand and took a title-nag warning on every
+turn, and its executors went back to the long form at step 0.
+
+Measured on the last title of every executor session in the 0.42 grammar on one
+machine, 44 sessions in four repos:
+
+| Repo | n | Median length | Without `executor` | With `title_name` | State word starts at |
+|---|---|---|---|---|---|
+| long-wave-finder | 30 | 57 | 46 | 33 (`LWF`) | char 50 → 26 |
+| agentic-ai | 7 | 52 | 41 | — | char 44 → 33 |
+| lop-hoc-zalo | 4 | 53 | 42 | — | char 46 → 35 |
+| docs-kit-sandbox | 3 | 57 | 46 | — | char 50 → 39 |
+
+| Where | Now |
+|---|---|
+| executor title | `<name> · <e<k>\|main> · b<nnn> · [<subject> ·] [<first>→<last> ·] <state>`, in every crew repo: `myapp · e1 · b157 · d009 · processing`. A chip whose tree is not picked yet is `e?` |
+| `crew.title_name` | absent means the folder name, so a repo without it changes only its executor titles. It replaces the folder name in session titles (`crew name`, `--want`) and nowhere else: trees (`<repo>-e<k>`), the state dir (`<repo>-crew`), `--group`, the board header and the report heading keep the folder. Valid: 1–10 characters (counted as characters, so ten `ắ` pass), one line, no `·`, no outer spaces — or exactly the folder name, which is how "keep the long name" is recorded. Anything else falls back to the folder with `[name:title_name]` on stderr, because `--want` hands its stdout to the Stop hook verbatim. Not a knob |
+| asking for it | `scripts/crew_title_name.py` reports `ask <folder> <proposal>` only for a folder name longer than 10 characters, proposing its initials (`long-wave-finder` → `LWF`), and `--set` writes the answer after the same rule. crew-init asks it as interview question 7 and writes it in step 3; crew-update step 7 offers it once to a repo without the key. Any answer is written, "keep" as the folder name, so the offer never comes back |
+| title-nag | reads a place followed by a ticket (`e<k>`, `e?` or `main`, then `b<nnn>`) as the executor before it tries a role. Before this, `e2` failed the role pattern on its digit and `main` named no role file, so both would have been silent. A 0.42–0.45 executor title still reads as the role `executor` and gets one nag that says "grammar before 0.46.0"; a title still on the folder name after the key is set gets one nag onto the new name |
+| sidebar groups | `--group` keeps the folder name. A group is found by its exact name and every group made so far carries the folder name, so a short name there would leave new sessions outside them. The first Decision on #7 had each repo rename its groups by hand; it was reversed before release, and no group has to be renamed |
+| docs | EXECUTION §1 naming row, §5 (why 0.46.0 drops the role word for executors, and why groups keep the folder), §8 title-nag, §9 the key; `roles.md`, `planner.md` (chip titles), `executor.md`, `tickets.md`, `tester.md`, `devops.md`, `setup.md` («Tên ngắn cho title phiên»), the CLAUDE.md crew snippet; crew-init step 2/3, crew-update step 7 |
+
+Sixteen new checks in `crew_test.sh` (265 → 281). Nine fail with 0.45.0's `crew`
+and title-nag: an `e2` and an `e?` executor title are nagged; a 0.42 executor
+title is carried over; the key leads hat and executor titles; trees and the state
+dir keep the folder while a tree still names itself; a folder-name title is nagged
+onto the key; a value with `·` and an 11-character value fall back on stderr; and
+`crew` and `crew_title_name.py` give the same verdict on eleven edge values,
+because the rule has to live in both (the stamped `crew` cannot import the
+plugin). Four test `crew_title_name.py` itself: the 10-character threshold and the
+initials, `--set` refusing a repo with no crew key and an 11-character value, and
+"keep" written as the folder name without touching other keys. Three guard
+promises that hold on both versions: a plain `<name> · main · <words>` title stays
+silent; `--group` keeps the folder name (red on this release's first draft, which
+printed the key there); and the folder name as a value is quiet.
+
+Stamped repos pick it up through `crew-update`, which then offers to refresh the
+crew block of `CLAUDE.md` (step 6) because the block spells the executor title,
+and offers a short name when the folder name is longer than 10 characters
+(step 7). Every live executor session gets one title-nag into the new grammar,
+and every live session one more onto the short name once it is set. Sidebar
+groups stay as they are.
+
 ## [0.45.0] — 2026-10-01
 
 The planner splits tickets by how hard the work is, not by how many files it

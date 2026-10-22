@@ -21,11 +21,20 @@ WHY WARN-ONLY:
     always exits 0, silent whenever anything is uncertain.
 
 WHICH TITLES ARE CREW TITLES:
-    Since 0.42.0 the grammar is `<repo> · <role> [· <task>]` with no marker, so
+    Since 0.42.0 the grammar is `<name> · <role> [· <task>]` with no marker, so
     the second field is only a CANDIDATE role: it counts when `crew role` finds a
     role file for it, which keeps a plain session titled `myapp · notes` out of
     reach. A title still in the old grammar (`… · crew/<role>` at the end) is a
     crew title by its marker, and is nagged once into the new one.
+
+    Since 0.46.0 the executor is the one hat with no role word: its second field
+    is its place, `e<k>` or `main` (`e?` on a chip whose tree is not picked yet).
+    The role pattern cannot see it — `e2` fails on the digit and `main` names no
+    role file, so both went silent — so a place FOLLOWED BY a ticket, the
+    grammar's own shape, is read as the executor before any role is tried. A
+    plain `myapp · main · notes` does not match and never reaches `crew name`.
+    An executor title from 0.42–0.45 (`… · executor · b<nnn> · …`) still reads
+    as a role, and gets one nag carrying it over.
 
 Silent when: the repo has no `scripts/crew`, the transcript has no title, the
 title is not a crew title, `crew name --want` fails for any reason, or the title
@@ -39,6 +48,7 @@ import sys
 
 LEGACY_RE = re.compile(r"·\s*crew/([a-z][a-z-]*)\s*$")
 ROLE_RE = re.compile(r"^[^·]+·\s*([a-z][a-z-]*)\s*(?:·|$)")
+PLACE_RE = re.compile(r"^[^·]+·\s*(?:e[0-9]+|e\?|main)\s*·\s*b[0-9]{3,}\s*(?:·|$)")
 TICKET_RE = re.compile(r"·\s*b([0-9]{3,})\s*(?:·|$)")
 SUBJECT_RE = re.compile(r"·\s*([dip][0-9]{3,})(?=\s|·|$)")
 
@@ -76,8 +86,11 @@ def main():
 
     got = last_title(transcript)
     legacy = LEGACY_RE.search(got)
+    old_exec = False
     if legacy:
         role = legacy.group(1)
+    elif PLACE_RE.match(got):
+        role = "executor"
     else:
         cand = ROLE_RE.match(got)
         if not cand:
@@ -90,6 +103,7 @@ def main():
             return
         if known.returncode != 0:
             return
+        old_exec = role == "executor"
 
     argv = ["bash", crew, "name", role]
     # An executor session names its ticket. A wrong state word still leaves the
@@ -119,6 +133,8 @@ def main():
     print(json.dumps({"systemMessage": "\n".join([
         "crew: this session's title is in the grammar before 0.42.0."
         if legacy else
+        "crew: this executor's title is in the grammar before 0.46.0."
+        if old_exec else
         "crew: this session's title no longer matches what git says.",
         "  now  : %s" % got,
         "  true : %s" % want,

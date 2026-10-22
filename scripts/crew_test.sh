@@ -594,7 +594,7 @@ OUT="$(run_name steward)" && RC=0 || RC=$?
 # origin repo really opened one (BACKLOG-010, titled `· b010 · crew/executor`).
 # So it reads in the same shape as any executor session, with `main` as the
 # place, and the token is zero-padded the way `crew new 42` pads it.
-printf '{"type":"custom-title","customTitle":"%s · executor · b042 · main · processing"}\n' "$RNAME" > "$PROJ/s1.jsonl"
+printf '{"type":"custom-title","customTitle":"%s · main · b042 · processing"}\n' "$RNAME" > "$PROJ/s1.jsonl"
 OUT="$(run_name executor 42)" && RC=0 || RC=$?
 [ "$RC" -eq 0 ] && ok "name: a fast-pair session sits at main, padded token, born processing" \
   || bad "name: fast-pair grammar (rc=$RC, got: $OUT)"
@@ -604,7 +604,7 @@ OUT="$(run_name executor 42)" && RC=0 || RC=$?
 ( cd "$WR" && echo p > pair.txt && git add pair.txt \
     && git -c user.email=t@t -c user.name=t commit -qm "fast-pair edit" -m "Closes: BACKLOG-042" )
 OUT="$(run_name executor 42)" && RC=0 || RC=$?
-if [ "$RC" -ne 0 ] && has "$OUT" "b042 · main · finishing"; then
+if [ "$RC" -ne 0 ] && has "$OUT" "main · b042 · finishing"; then
   ok "name: a fast-pair trailer on the dev branch flips the title to finishing"
 else
   bad "name: fast-pair finishing (rc=$RC, got: $OUT)"
@@ -638,7 +638,7 @@ fi
 # in one place, which is what a real repo does anyway.
 ( cd "$E1" && git switch -q -c work/b045 2>/dev/null )
 en_title() { printf '{"type":"custom-title","customTitle":"%s"}\n' "$1" > "$PROJ/s1.jsonl"; }
-en_title "$RNAME · executor · b045 · e1 · processing"
+en_title "$RNAME · e1 · b045 · processing"
 OUT="$( (cd "$E1" && CREW_SESSIONS_DIR="$SESS" CREW_PROJECTS_DIR="$TMP/projects" scripts/crew name executor) 2>&1 )" && RC=0 || RC=$?
 [ "$RC" -eq 0 ] && ok "name: a new executor session is born processing" \
   || bad "name: processing grammar (rc=$RC, got: $OUT)"
@@ -647,12 +647,12 @@ OUT="$( (cd "$E1" && CREW_SESSIONS_DIR="$SESS" CREW_PROJECTS_DIR="$TMP/projects"
 ( cd "$E1" && echo z > z.txt && git add z.txt \
     && git -c user.email=t@t -c user.name=t commit -qm "done" -m "Closes: BACKLOG-045" )
 OUT="$( (cd "$E1" && CREW_SESSIONS_DIR="$SESS" CREW_PROJECTS_DIR="$TMP/projects" scripts/crew name executor) 2>&1 )" && RC=0 || RC=$?
-if [ "$RC" -ne 0 ] && has "$OUT" "b045 · e1 · finishing"; then
+if [ "$RC" -ne 0 ] && has "$OUT" "e1 · b045 · finishing"; then
   ok "name: the trailer flips the title to finishing, and the old one is red"
 else
   bad "name: finishing grammar (rc=$RC, got: $OUT)"
 fi
-en_title "$RNAME · executor · b045 · e1 · finishing"
+en_title "$RNAME · e1 · b045 · finishing"
 OUT="$( (cd "$E1" && CREW_SESSIONS_DIR="$SESS" CREW_PROJECTS_DIR="$TMP/projects" scripts/crew name executor) 2>&1 )" && RC=0 || RC=$?
 [ "$RC" -eq 0 ] && ok "name: the retitled session matches again" \
   || bad "name: finishing match (rc=$RC, got: $OUT)"
@@ -1067,7 +1067,7 @@ has "$(nm 078)" "[name:place]" \
 # THE ALLOWED CASE: fast-pair belongs in the main tree, so it must still name.
 mkticket "$NL" 042 in-progress fast-pair
 OUT="$(nm 042)"
-if ! has "$OUT" "[name:place]" && has "$OUT" "· b042 · i001 · main ·"; then
+if ! has "$OUT" "[name:place]" && has "$OUT" "· main · b042 · i001 ·"; then
   ok "name level: a fast-pair ticket still names from the main tree"
 else
   bad "name level: fast-pair was refused (got: $OUT)"
@@ -1349,21 +1349,21 @@ print(json.loads(raw).get("systemMessage", "") if raw else "", end="")'
 
 # KNOWN-BAD: the trailer is written, so git says finishing; the title still says
 # processing. This is the exact shape that was reported as forgotten.
-mktitle "titlenag · executor · b043 · i001 · main · processing" stale
+mktitle "titlenag · main · b043 · i001 · processing" stale
 OUT="$(run_nag "$NG" "$NGT/stale.jsonl")"
-if has "$OUT" "b043 · i001 · main · finishing" && has "$OUT" "/rename"; then
+if has "$OUT" "main · b043 · i001 · finishing" && has "$OUT" "/rename"; then
   ok "title nag: a stale processing title is caught, with the /rename line"
 else
   bad "title nag: stale title (got: $OUT)"
 fi
 # It must show BOTH halves — a nag that prints only the right answer leaves the
 # reader guessing what was wrong with theirs.
-has "$OUT" "now  : titlenag · executor · b043 · i001 · main · processing" \
+has "$OUT" "now  : titlenag · main · b043 · i001 · processing" \
   && ok "title nag: it prints the wrong title beside the right one" \
   || bad "title nag: only one half shown (got: $OUT)"
 
 # THE QUIET FORM: the title already matches, so there is nothing to say.
-mktitle "titlenag · executor · b043 · i001 · main · finishing" fresh
+mktitle "titlenag · main · b043 · i001 · finishing" fresh
 [ -z "$(run_nag "$NG" "$NGT/fresh.jsonl")" ] \
   && ok "title nag: a correct title is silent" \
   || bad "title nag: fired on a correct title"
@@ -1388,9 +1388,9 @@ NOC="$TMP/nocrew"; mkdir -p "$NOC"
 # has nothing left to do — and for a fast-pair ticket the trailer never moves,
 # so the close-out is the only thing that can tell the two apart.
 mkticket "$NG" 043 done fast-pair
-mktitle "titlenag · executor · b043 · i001 · main · finishing" landed
+mktitle "titlenag · main · b043 · i001 · finishing" landed
 OUT="$(run_nag "$NG" "$NGT/landed.jsonl")"
-if has "$OUT" "b043 · i001 · main · finished"; then
+if has "$OUT" "main · b043 · i001 · finished"; then
   ok "title nag: a closed-out ticket moves the title from finishing to finished"
 else
   bad "title nag: finished not caught (got: $OUT)"
@@ -1400,7 +1400,7 @@ fi
 # `full` ticket named from the main tree makes `crew name --want` refuse. The
 # hook must go quiet, not relay a refusal it cannot act on.
 mkticket "$NG" 077 in-progress full
-mktitle "titlenag · executor · b077 · i001 · main · processing" refused
+mktitle "titlenag · main · b077 · i001 · processing" refused
 [ -z "$(run_nag "$NG" "$NGT/refused.jsonl")" ] \
   && ok "title nag: a title crew name refuses to compute is silent, not relayed" \
   || bad "title nag: relayed a refusal (got: $(run_nag "$NG" "$NGT/refused.jsonl"))"
@@ -1451,7 +1451,7 @@ OUT="$(ngn executor d009 --want)" && RC=0 || RC=$?
 printf -- '---\nid: BACKLOG-044\ndescription: "x"\nstatus: in-progress\nexecution: fast-pair\n---\n' \
   > "$NG/docs/23_backlog/t044.md"
 ( cd "$NG" && git add -A && git commit -qm "t044" >/dev/null )
-[ "$(ngn executor 44 --want)" = "titlenag · executor · b044 · main · processing" ] \
+[ "$(ngn executor 44 --want)" = "titlenag · main · b044 · processing" ] \
   && ok "subject: a ticket with no source_ref is titled without a subject, not refused" \
   || bad "subject: no source_ref (got: $(ngn executor 44 --want))"
 
@@ -1474,7 +1474,7 @@ OUT="$(ngn executor 43 --group)"
 mktitle "titlenag · main · b043 · finishing · crew/executor" legacy
 OUT="$(run_nag "$NG" "$NGT/legacy.jsonl")"
 has "$OUT" "grammar before 0.42.0" \
-  && has "$OUT" "true : titlenag · executor · b043 · i001 · main · finished" \
+  && has "$OUT" "true : titlenag · main · b043 · i001 · finished" \
   && ok "title nag: a pre-0.42 title is carried into the new grammar" \
   || bad "title nag: legacy title (got: $OUT)"
 
@@ -1494,6 +1494,144 @@ has "$OUT" "true : titlenag · planner · d009 co-vi-the" \
   && ok "title nag: a subject planner missing its words is given them" \
   || bad "title nag: subject planner (got: $OUT)"
 
+# 0.46.0 (issue #7): the executor's second field is its place, which is no role.
+# KNOWN-BAD first: on 0.45.0 `e2` failed the role pattern and `main` named no
+# role file, so an executor in the new grammar would have been nagged never.
+mktitle "titlenag · e2 · b043 · i001 · processing" place
+OUT="$(run_nag "$NG" "$NGT/place.jsonl")"
+has "$OUT" "true : titlenag · main · b043 · i001 · finished" \
+  && ok "title nag: a place-led executor title (e2) is a crew title" \
+  || bad "title nag: e2 title went silent (got: $OUT)"
+mktitle "titlenag · e? · b043 · i001 · processing" chip
+OUT="$(run_nag "$NG" "$NGT/chip.jsonl")"
+has "$OUT" "true : titlenag · main · b043 · i001 · finished" \
+  && ok "title nag: a chip title whose tree is not picked yet (e?) is a crew title" \
+  || bad "title nag: e? title went silent (got: $OUT)"
+# A place alone is not an executor: the ticket after it is what makes one.
+mktitle "titlenag · main · họp tuần với khách" mainnotes
+[ -z "$(run_nag "$NG" "$NGT/mainnotes.jsonl")" ] \
+  && ok "title nag: 'main' with no ticket after it is silent" \
+  || bad "title nag: nagged a plain title that starts with main"
+# An executor title from 0.42–0.45 still reads as a role and is carried over once.
+mktitle "titlenag · executor · b043 · i001 · main · finished" exec042
+OUT="$(run_nag "$NG" "$NGT/exec042.jsonl")"
+has "$OUT" "grammar before 0.46.0" \
+  && has "$OUT" "true : titlenag · main · b043 · i001 · finished" \
+  && ok "title nag: a 0.42 executor title is carried into the place-first grammar" \
+  || bad "title nag: 0.42 executor title (got: $OUT)"
+
+# ---------------------------------------------------------------- title name (0.46.0)
+# FEEDBACK-011 / issue #7: the folder name took 19 of a 57-character median
+# executor title. The key replaces it in session titles and NOWHERE else: trees
+# and the state dir are paths, and sidebar groups are found by their exact name,
+# which every group made before the key still carries.
+TN="$TMP/tname"
+TNR="$TN/long-wave-finder"
+mkdir -p "$TNR/scripts" "$TNR/docs/10_issues"
+(
+  cd "$TNR"
+  git init -q && git checkout -q -b main
+  git config user.email t@t && git config user.name t
+  cp "$KIT/templates/crew/crew" scripts/crew && chmod +x scripts/crew
+  mkdir -p .claude/commands && echo planner > .claude/commands/planner.md
+  printf -- '---\nid: ISSUE-001\n---\n' > docs/10_issues/ISSUE-001-nut-luu.md
+  printf '{"owns": [], "crew": {"dev_branch": "main", "copy": [], "link": [], "title_name": "LWF"}}\n' > .docs-kit.json
+  git add -A && git commit -qm init >/dev/null
+)
+mkticket "$TNR" 042 in-progress fast-pair
+mkticket "$TNR" 043 open -
+tnn() { (cd "$TNR" && scripts/crew name "$@") 2>/dev/null; }
+tnset() { # tnset <json value> — rewrite crew.title_name in place
+  python3 - "$TNR/.docs-kit.json" "$1" <<'PY'
+import json, sys
+p = sys.argv[1]; c = json.load(open(p)); c["crew"]["title_name"] = json.loads(sys.argv[2])
+json.dump(c, open(p, "w"))
+PY
+}
+[ "$(tnn planner --want)" = "LWF · planner" ] \
+  && [ "$(tnn executor 42 --want)" = "LWF · main · b042 · i001 · processing" ] \
+  && ok "title name: crew.title_name leads the hat and the executor titles" \
+  || bad "title name: titles ($(tnn planner --want) / $(tnn executor 42 --want))"
+# KNOWN-BAD for the first version of this release, which printed the key here:
+# the user's groups are named `long-wave-finder · …`, and a session looking for
+# `LWF · …` would have found none.
+[ "$(tnn executor 42 --group)" = "$(printf 'long-wave-finder · i001 nut-luu\nlong-wave-finder')" ] \
+  && ok "title name: the sidebar groups keep the folder name" \
+  || bad "title name: groups (got: $(tnn executor 42 --group))"
+( cd "$TNR" && scripts/crew new 43 >/dev/null 2>&1 )
+OUT="$( (cd "$TN/long-wave-finder-e1" && "$TNR/scripts/crew" name executor --want) 2>&1 )"
+[ -d "$TN/long-wave-finder-e1" ] && [ -d "$TN/long-wave-finder-crew" ] \
+  && [ "$OUT" = "LWF · e1 · b043 · i001 · processing" ] \
+  && ok "title name: trees and the state dir keep the folder name, and a tree still names itself" \
+  || bad "title name: paths or tree title (e1: $(ls "$TN"), got: $OUT)"
+# The planner that retitled itself by hand while the kit printed the long form:
+# once the key is set, its old folder-name title is the one nagged.
+mktitle "long-wave-finder · planner" tnold
+OUT="$(run_nag "$TNR" "$NGT/tnold.jsonl")"
+has "$OUT" "true : LWF · planner" \
+  && ok "title name: a title still on the folder name is nagged onto the key" \
+  || bad "title name: old-name title (got: $OUT)"
+# KNOWN-BAD: a separator in the value would make the hook split the title in the
+# wrong place, and an 11-character name puts the cut back where it was. Both fall
+# back — on stderr, because the hook reads --want's stdout as the title verbatim.
+for V in '"L · F"' '"ABCDEFGHIJK"'; do
+  tnset "$V"
+  OUT="$( (cd "$TNR" && scripts/crew name planner --want) 2>/dev/null )"
+  ERR="$( (cd "$TNR" && scripts/crew name planner --want) 2>&1 >/dev/null )"
+  [ "$OUT" = "long-wave-finder · planner" ] && has "$ERR" "[name:title_name]" \
+    && ok "title name: $V falls back to the folder and says so on stderr" \
+    || bad "title name: bad value $V (out: $OUT / err: $ERR)"
+done
+# "Keep the long name" is written as the folder name, and must read as silence,
+# not as an 11+ character value to complain about on every call.
+tnset '"long-wave-finder"'
+ERR="$( (cd "$TNR" && scripts/crew name planner --want) 2>&1 >/dev/null )"
+[ -z "$ERR" ] && [ "$(tnn planner --want)" = "long-wave-finder · planner" ] \
+  && ok "title name: the folder name itself is a quiet, valid answer" \
+  || bad "title name: folder-name value (err: $ERR)"
+
+# The rule lives twice — scripts/crew is stamped into repos and cannot import the
+# plugin's script — so the two are held to the same verdict on every edge: each
+# value either leads the title (valid) or leaves the folder there (invalid). Ten
+# `ắ` are 10 characters and 30 bytes: a byte count would refuse them.
+TT="$KIT/scripts/crew_title_name.py"
+PAR=0
+for V in '"LWF"' '""' '" LWF"' '"LWF "' '"L·F"' '"A\nB"' '"ABCDEFGHIJ"' \
+         '"ABCDEFGHIJK"' '"ắắắắắắắắắắ"' '"long-wave-finder"' '5'; do
+  tnset "$V"
+  T1="$(tnn planner --want)"; T1="${T1%% · planner}"
+  R="$(python3 "$TT" "$TNR")"
+  case "$R" in
+    "TITLE set "*) [ "$T1" != "long-wave-finder" ] || [ "$V" = '"long-wave-finder"' ] || PAR=1 ;;
+    "TITLE bad "*) [ "$T1" = "long-wave-finder" ] || PAR=1 ;;
+    *) PAR=1 ;;
+  esac
+  [ "$PAR" = 0 ] || { bad "title name: crew and crew_title_name.py disagree on $V (title: $T1 / report: $R)"; break; }
+done
+[ "$PAR" = 0 ] && ok "title name: crew and crew_title_name.py give the same verdict on every edge value"
+
+# crew-init asks, and crew-update offers once, from this report.
+TS="$TMP/tshort"; mkdir -p "$TS/agentic-ai" "$TS/lop-hoc-zalo"
+( cd "$TS/agentic-ai" && git init -q ); ( cd "$TS/lop-hoc-zalo" && git init -q )
+[ "$(python3 "$TT" "$TS/agentic-ai")" = "TITLE short agentic-ai" ] \
+  && [ "$(python3 "$TT" "$TS/lop-hoc-zalo")" = "TITLE ask lop-hoc-zalo LHZ" ] \
+  && ok "title name: only a folder longer than 10 characters is asked, with its initials proposed" \
+  || bad "title name: ask threshold ($(python3 "$TT" "$TS/agentic-ai") / $(python3 "$TT" "$TS/lop-hoc-zalo"))"
+OUT="$(python3 "$TT" --set LHZ "$TS/lop-hoc-zalo")" && RC=0 || RC=$?
+[ "$RC" -ne 0 ] && has "$OUT" "no crew key" && [ ! -f "$TS/lop-hoc-zalo/.docs-kit.json" ] \
+  && ok "title name: --set refuses a repo whose crew key crew-init has not written yet" \
+  || bad "title name: --set without crew (rc=$RC, got: $OUT)"
+printf '{"owns": ["data"], "crew": {"dev_branch": "main"}}\n' > "$TS/lop-hoc-zalo/.docs-kit.json"
+OUT="$(python3 "$TT" --set ABCDEFGHIJK "$TS/lop-hoc-zalo")" && RC=0 || RC=$?
+[ "$RC" -ne 0 ] && has "$OUT" "TITLE refused" && ! grep -q title_name "$TS/lop-hoc-zalo/.docs-kit.json" \
+  && ok "title name: --set refuses an 11-character value and writes nothing" \
+  || bad "title name: --set long value (rc=$RC, got: $OUT)"
+OUT="$(python3 "$TT" --set lop-hoc-zalo "$TS/lop-hoc-zalo")" && RC=0 || RC=$?
+[ "$RC" -eq 0 ] && has "$OUT" "[title:set] lop-hoc-zalo" \
+  && [ "$(python3 "$TT" "$TS/lop-hoc-zalo")" = "TITLE set lop-hoc-zalo" ] \
+  && python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); sys.exit(0 if c["owns"]==["data"] and c["crew"]["dev_branch"]=="main" else 1)' "$TS/lop-hoc-zalo/.docs-kit.json" \
+  && ok "title name: 'keep' is written as the folder name, other keys untouched, and the offer goes quiet" \
+  || bad "title name: --set keep (rc=$RC, got: $OUT)"
 
 # ---------------------------------------------------------------- finished (0.39.0)
 # Before this state existed a session whose work had LANDED read exactly like one
@@ -1541,7 +1679,7 @@ grep -q "^status: done" "$FNR/docs/23_backlog/t001.md" \
 [ -z "$(fst e1)" ] && ok "finished: the parked tree still reads idle on the board" \
   || bad "finished: expected an idle row, got '$(fst e1)'"
 OUT="$(fwant e1 1)" && RC=0 || RC=$?
-if [ "$RC" -eq 0 ] && has "$OUT" "executor · b001 · i001 · e1 · finished"; then
+if [ "$RC" -eq 0 ] && has "$OUT" "repo · e1 · b001 · i001 · finished"; then
   ok "finished: a parked executor whose ticket is closed out is named, and the word is finished"
 else
   bad "finished: parked title (rc=$RC, got: $OUT)"
@@ -1559,7 +1697,7 @@ fi
   && ok "finished: a merge with no close-out holds at finishing instead of falling back" \
   || bad "finished: merged-but-unclosed read '$(fst e1)' — the 0.39.0 regression is back"
 OUT="$(fwant e1 2)" && RC=0 || RC=$?
-if [ "$RC" -eq 0 ] && has "$OUT" "b002 · i001 · e1 · finishing"; then
+if [ "$RC" -eq 0 ] && has "$OUT" "e1 · b002 · i001 · finishing"; then
   ok "finished: the title agrees with the board inside that gap"
 else
   bad "finished: gap title (rc=$RC, got: $OUT)"
@@ -1741,7 +1879,7 @@ else
 fi
 
 OUT="$(chwant e1 101)"
-has "$OUT" "b101 · i001 · 101→103 · e1 · processing" \
+has "$OUT" "e1 · b101 · i001 · 101→103 · processing" \
   && ok "chain: the title names one ticket and the chain it belongs to" \
   || bad "chain: chained title (got: $OUT)"
 OUT="$(chcrew status)"
@@ -1792,7 +1930,7 @@ fi
 # a chain session titled before the upgrade must be carried over too.
 mktitle "repo · e1 · b101 · 101→103 · finishing · crew/executor" chainstale
 OUT="$(run_nag "$CH/repo-e1" "$NGT/chainstale.jsonl")"
-has "$OUT" "true : repo · executor · b102 · i001 · 101→103 · e1 · processing" \
+has "$OUT" "true : repo · e1 · b102 · i001 · 101→103 · processing" \
   && ok "chain: the title nag moves a chain session on to its next ticket" \
   || bad "chain: nag after handoff (got: $OUT)"
 
@@ -1826,14 +1964,14 @@ OUT="$(chcrew done 103)" && RC=0 || RC=$?
   || bad "chain: last ticket did not park (rc=$RC out: $OUT)"
 chclose
 OUT="$(chwant e3 103)"
-has "$OUT" "b103 · i001 · 101→103 · e3 · finished" \
+has "$OUT" "e3 · b103 · i001 · 101→103 · finished" \
   && ok "chain: the session carrying a chain ends finished on its last ticket" \
   || bad "chain: finished title (got: $OUT)"
 has "$(chcrew status)" "chains:" \
   && bad "chain: a chain with every ticket done is still on the board" \
   || ok "chain: a chain whose tickets are all done drops off the board"
 OUT="$(chwant e2 200)"
-has "$OUT" "b200 · i001 · e2 · processing" \
+has "$OUT" "e2 · b200 · i001 · processing" \
   && ok "chain: a ticket nobody chained keeps exactly the title it had" \
   || bad "chain: unchained title changed (got: $OUT)"
 
@@ -1885,7 +2023,7 @@ has "$OUT" "loops back on itself through" \
   && ok "chain: an after_ref loop is named on the board instead of hanging it" \
   || bad "chain: loop not reported (got: $OUT)"
 OUT="$( (cd "$CHR" && scripts/crew name executor 601 --want) 2>&1 )"
-if has "$OUT" "b601 · i001 · main · processing" && ! has "$OUT" "→"; then
+if has "$OUT" "main · b601 · i001 · processing" && ! has "$OUT" "→"; then
   ok "chain: a ticket inside a loop gets no chain in its title, since no ticket there is first"
 else
   bad "chain: looped title (got: $OUT)"
@@ -2250,7 +2388,7 @@ else
   bad "bypass: board row after a main-tree closer (got: $ROW)"
 fi
 OUT="$( (cd "$BP/repo-e1" && "$BPR/scripts/crew" name executor --want) 2>&1 )"
-has "$OUT" "b001 · i001 · e1 · processing" \
+has "$OUT" "e1 · b001 · i001 · processing" \
   && ok "bypass: the title agrees with the board — the tree's own work is not done" \
   || bad "bypass: title after a main-tree closer (got: $OUT)"
 

@@ -125,7 +125,15 @@ Ask, in up to two rounds of four, offering the detected values as defaults:
 5. the step 1.6 question, one per role that lacked evidence;
 6. consent to append the crew snippet to `CLAUDE.md` (**writes to user config
    only via this question** — on "no" or no answer, print the snippet path
-   `templates/crew/claude-md-crew-snippet.md` for manual pasting and move on).
+   `templates/crew/claude-md-crew-snippet.md` for manual pasting and move on);
+7. a short name for session titles, **only** when
+   `python3 "$PLUGIN_ROOT/scripts/crew_title_name.py" .` prints
+   `TITLE ask <folder> <proposal>`, which means the folder name is longer than 10
+   characters. Every session title starts with it and the session list cuts
+   titles at the end, where the state word sits (EXECUTION §9). Options:
+   "`<proposal>` (Recommended)" and "Keep `<folder>`"; the tool's own Other
+   takes 1–10 characters of the user's choice. Say that only titles change:
+   trees, branches and sidebar groups keep the folder name.
 
 `enforce` is not a question: it starts `false`, and `setup.md` documents the
 evidence needed before anyone turns it on.
@@ -142,6 +150,16 @@ Write the fields the interview asked about — `test_cmd`, `typecheck_cmd`,
 `roles_absent` — even when an answer equals the fallback, plus `enforce: false`.
 An answer is a fact about this repo: `dev_branch: "main"` must not move when a
 later kit changes its fallback.
+
+When question 7 was asked, write its answer after the `crew` key exists, "keep"
+included — the folder name is a valid value, and writing it is what stops
+crew-update from offering the question again:
+
+```bash
+python3 "$PLUGIN_ROOT/scripts/crew_title_name.py" --set "<answer>" .
+```
+
+`TITLE refused` prints the reason; ask again with it.
 
 **Never write a tuning knob** — `reader_cap`, `wait_budget_min`, `draw_tools`,
 `resetup_when`. A present key outranks the kit's default forever, so a knob

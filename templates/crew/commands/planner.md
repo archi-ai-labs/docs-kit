@@ -7,7 +7,7 @@ Phiên này đội mũ **planner** của tầng crew (`.claude/crew/roles.md`).
 
 ## Bước 0 — title và nhóm
 
-Planner chung lấy title `<repo> · planner` bằng `scripts/crew name planner`.
+Planner chung lấy title `<tên> · planner` bằng `scripts/crew name planner`.
 Planner chủ đề lấy title theo tài liệu gốc mà nó lo, bằng
 `scripts/crew name planner <gốc>`, ví dụ `scripts/crew name planner d009` cho
 DECISION-009. Lệnh tự đọc phần mô tả từ tên file của tài liệu đó, và từ chối
@@ -109,8 +109,9 @@ Bạn không mở phiên trực tiếp được; thứ bạn dựng là một ta
 Hai thứ bạn viết lúc ấy quyết định phiên mới chạy đúng hay sai.
 
 **Tiêu đề task chính là title của phiên.** Đặt đúng văn phạm executor —
-`<repo> · executor · b<nnn> · <gốc> · <chỗ> · processing` — chứ không phải một câu
-mô tả việc. `<gốc>` là token của `source_ref` trong phiếu, ví dụ `d009` cho
+`<tên> · <chỗ> · b<nnn> · <gốc> · processing` — chứ không phải một câu mô tả việc.
+`<tên>` là ô đầu trong title của chính bạn (`crew.title_name`, hoặc tên thư mục
+repo khi khoá này vắng). `<gốc>` là token của `source_ref` trong phiếu, ví dụ `d009` cho
 DECISION-009 hoặc `i020` cho ISSUE-020, và bỏ ô này nếu phiếu không có
 `source_ref`. Phiếu `fast-pair` thì chỗ là `main` và bạn đặt được ngay; phiếu
 `fast`/`full` thì bạn chưa biết `e<k>` lúc dựng chip vì cây do `crew new` chọn,
@@ -158,7 +159,7 @@ cho cùng một thứ.
 **Tiêu đề task chính là title phiên.** Chép nguyên văn:
 
 ```
-<repo> · executor · b<nnn> · <gốc> · <chỗ> · processing
+<tên> · <chỗ> · b<nnn> · <gốc> · processing
 ```
 
 `<chỗ>` là `main` với phiếu `fast-pair`. Phiếu `fast`/`full` thì ghi `e?`, vì cây
@@ -193,7 +194,7 @@ chung, và check 2 chặn mọi `crew done` đang chờ. Từ 0.37.0 lệnh từ
 nhưng một dòng trong prompt rẻ hơn là trông vào lưới đỡ.
 
 **Prompt cho một chuỗi** — một task cho cả chuỗi, tiêu đề theo phiếu đầu:
-`<repo> · executor · b<đầu> · <gốc> · <đầu>→<cuối> · e? · processing`.
+`<tên> · e? · b<đầu> · <gốc> · <đầu>→<cuối> · processing`.
 
 ```
 Bạn nhận chuỗi BACKLOG-<đầu> → BACKLOG-<cuối>, theo đúng thứ tự:

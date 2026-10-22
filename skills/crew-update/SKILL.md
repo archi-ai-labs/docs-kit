@@ -14,11 +14,13 @@ out of the plugin cache. This skill is that missing half.
 
 **It stamps what the kit owns and nothing else.** It never re-asks the
 interview and never turns a role on or off. Besides the `.new` merges it may
-ask three questions: step 4's about `origin/HEAD`, only when the board shows that
+ask four questions: step 4's about `origin/HEAD`, only when the board shows that
 ref on another branch; step 5's about frozen knobs, only when the config carries
-one; and step 6's about the crew block of `CLAUDE.md`, only when it differs from
-this version's. Step 5 is the only way this skill writes `.docs-kit.json`, step 6
-the only way it writes `CLAUDE.md`, and each only on "yes".
+one; step 6's about the crew block of `CLAUDE.md`, only when it differs from
+this version's; and step 7's about a short title name, only when the folder name
+is longer than 10 characters and the config has none. Steps 5 and 7 are the only
+ways this skill writes `.docs-kit.json`, step 6 the only way it writes
+`CLAUDE.md`, and each only on an answer.
 
 ## Step 0 — Resolve the kit, and say which version is about to land
 
@@ -164,9 +166,41 @@ needs a commit; do not commit it yourself.
 python3 "$PLUGIN_ROOT/scripts/crew_snippet.py" --apply .
 ```
 
-Then report five things: the version now stamped, the counts from step 2, any
-`.new` left unapplied by the user's own choice, the knobs dropped or kept, and
-whether the crew block was refreshed. If `scripts/crew` was among
+## Step 7 — A short title name: offer it once, never unasked
+
+```bash
+python3 "$PLUGIN_ROOT/scripts/crew_title_name.py" .
+```
+
+Every session title starts with the repo's name, and the session list cuts long
+titles at the end, where the state word sits. Measured on 44 executor titles
+(issue #7): median 57 characters, and `long-wave-finder · ` alone was 19 of them.
+
+`TITLE set` or `TITLE short` → say nothing and move on. `TITLE bad <json>` → the
+key is there and `scripts/crew` ignores it with a `[name:title_name]` note: say
+so, then ask the question below. `TITLE ask <folder> <proposal>` → ask one
+question (AskUserQuestion; if it fails or comes back empty, ask in plain text and
+**end the turn**): "Every session title starts with `<folder>`. Use a shorter
+name?" Options: "`<proposal>` (Recommended)" and "Keep `<folder>`"; the tool's
+own Other takes 1–10 characters of the user's choice. Say in the question that
+titles change and nothing else does — trees, branches and sidebar groups keep
+the folder name — and that each open session gets one title-nag onto the new
+name.
+
+Write whatever the user answered, "keep" included: the folder name is a valid
+value, and writing it is what keeps this step quiet on every later run. A
+question left unanswered writes nothing and is asked again next time.
+
+```bash
+python3 "$PLUGIN_ROOT/scripts/crew_title_name.py" --set "<answer>" .
+```
+
+Relay its line; on `TITLE refused`, show the reason and ask again. Then say that
+`.docs-kit.json` changed and needs a commit; do not commit it yourself.
+
+Then report six things: the version now stamped, the counts from step 2, any
+`.new` left unapplied by the user's own choice, the knobs dropped or kept,
+whether the crew block was refreshed, and the title name set or kept. If `scripts/crew` was among
 the updated files, mention that open executor sessions are still running the old
 copy in their worktrees — the file follows the branch, not the session.
 
