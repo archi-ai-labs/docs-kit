@@ -1410,7 +1410,8 @@ mktitle "titlenag · executor · b077 · i001 · main · processing" refused
 # repos, 2026-09-24). The link was already in every ticket — `source_ref` — and
 # nothing showed it. Since 0.42.0 the executor title carries the source as a
 # token, a subject planner carries the same token plus the words its document's
-# file name already holds, and `--group` hands the desktop the two sidebar groups.
+# file name already holds. `--group` handed the desktop two sidebar groups until
+# 0.48.0, when the subject's group went (see "--group" below).
 mkdir -p "$NG/docs/10_issues" "$NG/docs/22_decisions/_archive"
 printf -- '---\nid: ISSUE-001\n---\n' > "$NG/docs/10_issues/ISSUE-001-nut-luu-khong-chep.md"
 printf -- '---\nid: DECISION-009\n---\n' > "$NG/docs/22_decisions/DECISION-009-co-vi-the.md"
@@ -1455,19 +1456,31 @@ printf -- '---\nid: BACKLOG-044\ndescription: "x"\nstatus: in-progress\nexecutio
   && ok "subject: a ticket with no source_ref is titled without a subject, not refused" \
   || bad "subject: no source_ref (got: $(ngn executor 44 --want))"
 
-# --group: the subject's group first, then the project's — and only the project's
-# when the subject has no document to take its words from.
+# --group (0.48.0): one line, the project's group, for every role. The app draws a
+# session another session opened under its tree's root and refuses to move it
+# alone (measured 2026-10-17), so a subject group could never hold the executors
+# it was made for — the subject token in the title is the link that is left.
 OUT="$(ngn planner d009 --group)"
-[ "$OUT" = "$(printf 'titlenag · d009 co-vi-the\ntitlenag')" ] \
-  && ok "group: a subject planner belongs in its subject's group, then the project's" \
-  || bad "group: planner groups (got: $OUT)"
+[ "$OUT" = "titlenag" ] \
+  && ok "group: a subject planner gets the project's group only, no subject group" \
+  || bad "group: subject planner (got: $OUT)"
 OUT="$(ngn executor 43 --group)"
-[ "$OUT" = "$(printf 'titlenag · i001 nut-luu-khong-chep\ntitlenag')" ] \
-  && ok "group: an executor's first group is the subject its ticket's source_ref names" \
-  || bad "group: executor groups (got: $OUT)"
+[ "$OUT" = "titlenag" ] \
+  && ok "group: an executor whose ticket names a subject still gets the project's group only" \
+  || bad "group: executor with a subject (got: $OUT)"
 [ "$(ngn executor 44 --group)" = "titlenag" ] && [ "$(ngn steward --group)" = "titlenag" ] \
   && ok "group: no subject, one group — the project's" \
   || bad "group: project only ($(ngn executor 44 --group) / $(ngn steward --group))"
+# Nothing in the title feeds the group, so a title crew name cannot compute must
+# not take the group down with it.
+OUT="$(ngn executor --group)" && RC=0 || RC=$?
+[ "$RC" -eq 0 ] && [ "$OUT" = "titlenag" ] \
+  && ok "group: answered from the main tree without a ticket number" \
+  || bad "group: needed a ticket (rc=$RC, got: $OUT)"
+OUT="$(ngn planner d999 --group)" && RC=0 || RC=$?
+[ "$RC" -eq 0 ] && [ "$OUT" = "titlenag" ] \
+  && ok "group: answered for a subject with no document behind it" \
+  || bad "group: refused on a missing subject (rc=$RC, got: $OUT)"
 
 # The hook follows the same grammar. A title in the pre-0.42 grammar is still a
 # crew title by its `crew/` marker, and is nagged once into the new one.

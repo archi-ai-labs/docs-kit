@@ -25,10 +25,9 @@ gộp xong và đóng sổ phiếu** (bước 5). Cứ mỗi lần trạng thái
 lệnh này. Trong app phiên tự đổi title của chính nó được, ngoài
 terminal thì đưa dòng `/rename` mà lệnh in ra cho người dùng.
 
-Trong app desktop, vào nhóm sidebar theo mục "Nhóm sidebar" của
-`.claude/crew/roles.md`, với lệnh `scripts/crew name executor --group` (phiếu
-fast-pair thì kèm số phiếu). Làm lại khi ô gốc trong title đổi, ví dụ khi chuỗi
-chuyển sang một phiếu phục vụ tài liệu khác.
+Trong app desktop, làm mục "Nhóm sidebar" của `.claude/crew/roles.md` với lệnh
+`scripts/crew name executor --group`. Phiên do planner mở là phiên con nên mục đó
+dừng ngay ở bước đầu.
 
 Nếu bạn được mở từ một task chứ không do người dùng gõ `/executor`: bạn không
 **gọi** được tệp vai này, vì mọi tệp vai đều khoá `disable-model-invocation` —

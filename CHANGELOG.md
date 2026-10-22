@@ -5,6 +5,66 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions live in `.claude-plugin/plugin.json` (the single source of truth
 for the plugin version — the renderer stamps it into every generated page).
 
+## [0.48.0] — 2026-10-22
+
+The desktop sidebar now draws a session under the session that opened it, so
+crew stops making a sidebar group per subject. `crew name … --group` prints only
+the project's group, a session that already sits in a tree skips the group step,
+and the planner opens executor sessions itself so they land under it.
+
+### Removed — subject groups (0.42.0)
+
+Measured on 2026-10-17 with three test sessions in docs-kit-sandbox, and on the
+user's own long-wave-finder sidebar:
+
+| Question | Result |
+|---|---|
+| Two levels (planner → subject planner → executor) | drawn flat: every descendant sits one level under the root, a grandchild beside its own parent |
+| Moving a nested session to another group | refused by the app, "nested sessions move with their parent"; moving the root moves the whole tree and `detached` stays false |
+| Which group a child lands in | the root's, whatever folder the child runs in |
+| The tree outside custom groups | drawn the same way in Ungrouped |
+
+A subject group was made for the executors of one subject, and the second row
+means they can never be moved into it; 11 such groups across two repos stood
+empty when this was measured. The subject token in the executor title
+(`… · b057 · i040 · …`) stays: the flat tree puts a subject planner's executors
+beside it rather than under it, and the token is what still links them.
+
+- `crew name <role> … --group` prints one line, `<repo>`, for every role. It
+  answers before the title is computed, so it no longer fails on a missing ticket
+  number or on a subject with no document behind it.
+- `roles.md` "Nhóm sidebar": the first step asks the app whether this session has
+  a parent (`parentSessionId` with `detached` not `true`), and a child stops
+  there. The kit creates, renames and deletes no group.
+- `planner.md`: the paragraphs on creating the subject group, renaming it when the
+  source document changes, and reporting that it can be cleaned up (0.42.0,
+  0.44.2) are gone. `executor.md` stops re-running the group step when the subject
+  token changes.
+
+### Changed — the planner opens the executor session itself
+
+`planner.md` said the planner could not open a session and could only build a
+task for the user to click. Planners had already been opening executors with the
+app's session tool (b030 and b031 of agentic-ai, b012, b013 and b017 of
+clone-duolingo-abc, b061 of long-wave-finder), and only a session opened from the
+planner lands under it. The role file now says so, uses "open a session" where it
+said "build a chip", and states the one limit measured: a turn the user did not
+type may only propose a card, and the session the user starts from that card is
+still the planner's child. The app's refusal names three such turns (the brief
+another session gave, a message from another session, an automated event); only
+the first was tried.
+
+### Not changed
+
+- Subject groups already in a user's sidebar are left alone; deleting them is the
+  user's call.
+- The whole-sidebar "by project" view could not be measured: the app on hand uses
+  the sections layout, where grouping by project means by environment.
+
+crew_test 265 → 267. The four new or rewritten `--group` checks are red on
+0.45.0, each for the reason it names. Stamped repos pick the role files up
+through `crew-update`.
+
 ## [0.45.0] — 2026-10-01
 
 The planner splits tickets by how hard the work is, not by how many files it

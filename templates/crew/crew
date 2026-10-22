@@ -22,7 +22,7 @@
 #   crew report [<period>] [--write]     the week's numbers for the navigator's report
 #   crew name <role> [<nnn>|<subject>]   is this session wearing its name?
 #     [--want]                           print the title it should wear, nothing else
-#     [--group]                          the sidebar groups it belongs in, best first
+#     [--group]                          the sidebar group a root session belongs in
 #   crew role <role>                     print a role file (works from a worktree)
 set -u
 
@@ -2053,10 +2053,14 @@ cmd_name() {
   # grammar: three parts read from git, one place, and nothing else spelling them
   # out again. Everything below is unchanged for a call without the flag.
   #
-  # --group prints the desktop sidebar groups this session belongs in, best first:
-  # the subject's group, then the project's. The kit cannot touch the sidebar —
-  # only the model in the app can — so this is the one fact it hands over, and the
-  # role file says what to do with it (EXECUTION §3).
+  # --group prints the one desktop sidebar group a ROOT session belongs in: the
+  # project's. The kit cannot touch the sidebar — only the model in the app can —
+  # so this is the one fact it hands over, and roles.md says what to do with it
+  # (EXECUTION §3). Until 0.48.0 it printed the subject's group first; the app now
+  # files a session another session opened under that session's root, and refuses
+  # to move it alone (measured 2026-10-17), so a subject group could never be
+  # reached by the executors it was made for. Nothing in the title feeds it, so it
+  # answers before the title is computed and cannot fail on a missing ticket.
   WANTONLY=0
   GROUPONLY=0
   TICKET=""
@@ -2069,6 +2073,7 @@ cmd_name() {
       *) if SA="$(subj_id "$a")"; then SUBJ="$SA"; else TICKET="$a"; fi ;;
     esac
   done
+  [ "$GROUPONLY" = "1" ] && { printf '%s\n' "$REPO"; return 0; }
   [ "$ROLE" = "executor" ] && [ -n "$SUBJ" ] \
     && die "an executor is named by its ticket; its subject is read from the ticket's source_ref"
   # One grammar, one place: project, then role, then the task — `<repo> · <role>
@@ -2162,12 +2167,6 @@ cmd_name() {
   fi
 
   [ "$WANTONLY" = "1" ] && { printf '%s\n' "$WANT"; return 0; }
-  if [ "$GROUPONLY" = "1" ]; then
-    [ -n "$TN" ] && SUBJ="$(ticket_subject "$TN")"
-    [ -n "$SUBJ" ] && GL="$(subj_label "$SUBJ")" && printf '%s · %s\n' "$REPO" "$GL"
-    printf '%s\n' "$REPO"
-    return 0
-  fi
 
   skip() { note "name: $1 — check skipped"; note "name: this session should be titled: $WANT"; }
 

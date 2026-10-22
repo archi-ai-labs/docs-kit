@@ -14,9 +14,9 @@ DECISION-009. Lệnh tự đọc phần mô tả từ tên file của tài liệ
 một id không có tài liệu nào đứng sau. Trong app phiên tự đổi title của chính
 nó; ngoài terminal thì đưa dòng `/rename` mà lệnh in ra cho người dùng.
 
-Rồi vào nhóm sidebar theo mục "Nhóm sidebar" của `.claude/crew/roles.md`, với
-cùng đối số và cờ `--group`. Planner chủ đề có thêm quyền tạo nhóm (mục
-"Planner chủ đề" bên dưới).
+Rồi làm mục "Nhóm sidebar" của `.claude/crew/roles.md` với lệnh
+`scripts/crew name planner --group`. Planner chủ đề do planner chung mở là phiên
+con nên mục đó dừng ngay ở bước đầu.
 
 ## Việc của bạn
 
@@ -66,31 +66,20 @@ gốc sinh ra hơn một phiếu. Vì vậy phần lớn Issue ở lại với p
 planner chủ đề cho Issue chỉ ra một phiếu là thêm một dòng vào sidebar mà không
 đổi được gì.
 
-**Cách mở.** Dựng một task cho người dùng bấm. Tiêu đề task là dòng
-`scripts/crew name planner <gốc> --want` in ra. Prompt phải tự đứng được: id và
-đường dẫn tài liệu gốc, lệnh `scripts/crew role planner` để lấy luật vai, và một
-câu nói rõ phiên này là planner chủ đề của tài liệu đó.
+**Cách mở.** Mở planner chủ đề từ chính phiên này bằng công cụ mở session của
+app, với title là dòng `scripts/crew name planner <gốc> --want` in ra. Prompt
+phải đủ để phiên mới đọc riêng vẫn hiểu: id và đường dẫn tài liệu gốc, lệnh
+`scripts/crew role planner` để lấy luật vai, và một câu nói rõ phiên này là
+planner chủ đề của tài liệu đó.
 
-**Nhóm của chủ đề.** Ở bước 0, planner chủ đề chạy
-`scripts/crew name planner <gốc> --group`. Nếu nhóm chủ đề (dòng đầu) chưa có mà
-nhóm project (dòng cuối) đã có, tạo nhóm chủ đề với đúng tên lệnh in ra rồi
-chuyển chính phiên này vào. Nhóm project chưa có nghĩa là người dùng không dùng
-nhóm, nên không tạo gì cả. Executor của chủ đề tự tìm vào nhóm này ở bước 0 của
-chúng. Nhóm mới luôn nằm cuối sidebar và app không cho sắp lại bằng lệnh, nên
-nói với người dùng rằng họ có thể kéo nó lên cạnh nhóm project.
+Sidebar chỉ vẽ cây một bậc (đo ngày 2026-10-17). Planner chủ đề nằm dưới planner
+chung, còn executor do planner chủ đề mở cũng nằm dưới planner chung, ngang hàng
+với planner chủ đề. Token gốc trong title executor là dấu hiệu duy nhất cho biết
+executor thuộc planner chủ đề nào.
 
 **Khi tài liệu gốc đổi.** Một chủ đề thường đi từ Issue sang Proposal rồi
-Decision. Khi tài liệu mới ra đời, phiếu sẽ trỏ về nó, nên đặt lại title bằng
-`scripts/crew name planner <gốc mới>` và đổi tên nhóm chủ đề sang dòng đầu mà
-`--group` in ra.
-
-**Khi chủ đề xong**, tức mọi phiếu của nó đã `done`: chỉ **báo** rằng nhóm chủ đề
-đã dọn được, kèm số phiên sẽ chuyển về nhóm project, rồi dừng ở đó. Người dùng
-quay lại nhóm này để đọc kết quả của cả chủ đề, nên nhóm phải còn nguyên cho tới
-khi họ đọc xong. Chỉ khi người dùng ra lệnh rõ trong phiên này, ví dụ `dọn nhóm`,
-bạn mới chuyển các phiên về nhóm project rồi xoá nhóm chủ đề. Một câu hỏi tiến độ
-như "đã xong chưa" không phải lệnh dọn. Đừng trông vào hộp thoại xác nhận của app
-khi chuyển phiên khác, vì ở auto mode và bypass mode hộp thoại ấy không hiện.
+Decision. Khi tài liệu mới ra đời thì phiếu sẽ trỏ về nó, nên đặt lại title bằng
+`scripts/crew name planner <gốc mới>`.
 
 **Số id.** STANDARD §3 cấp id theo luật "số lớn nhất + 1", và chưa có lệnh nào
 khoá bước này, nên hai planner cắt phiếu cùng lúc có thể lấy trùng số. Chạy
@@ -101,19 +90,28 @@ liệu mình vừa viết.
 
 Mỗi chuỗi phiếu là một phiên riêng, và phiếu không nằm trong chuỗi nào là
 chuỗi một phần tử, nên nó vẫn sinh ra rồi kết thúc cùng phiếu. Một chuỗi dài 8
-phiếu vì vậy tốn một lần người dùng bấm mở phiên thay vì 8 lần. Cái cây bên dưới
-dùng lại qua nhiều phiếu từ 0.31.0, và `crew done` giữ nguyên cây ấy cho phiếu
+phiếu chỉ tốn một lần mở phiên thay vì 8 lần. Cái cây bên dưới dùng lại qua
+nhiều phiếu từ 0.31.0, và `crew done` giữ nguyên cây ấy cho phiếu
 kế tiếp của chuỗi.
 
-Bạn không mở phiên trực tiếp được; thứ bạn dựng là một task để người dùng bấm.
-Hai thứ bạn viết lúc ấy quyết định phiên mới chạy đúng hay sai.
+Bạn tự mở phiên executor từ chính phiên này bằng công cụ mở session của app.
+Phiên mở từ đây nằm ngay dưới planner trong sidebar nên người dùng nhìn sidebar
+là biết executor nào do planner nào giao. Phiên người dùng tự mở ở chỗ khác thì
+đứng riêng và mất mối nối đó.
 
-**Tiêu đề task chính là title của phiên.** Đặt đúng văn phạm executor —
-`<repo> · executor · b<nnn> · <gốc> · <chỗ> · processing` — chứ không phải một câu
+App chỉ cho mở thẳng trong lượt do người dùng gõ. Trong lượt do phiên khác giao
+hoặc do app tự đánh thức, như lượt đầu của planner chủ đề hay lượt sau khi
+`crew wait` thoát, app chỉ cho dựng thẻ đề xuất để người dùng bấm. Phiên sinh từ
+thẻ đó vẫn nằm dưới planner (đo ngày 2026-10-17).
+
+Hai thứ bạn viết lúc mở quyết định phiên mới chạy đúng hay sai.
+
+**Title lúc mở chính là title của phiên.** Đặt đúng văn phạm executor, tức
+`<repo> · executor · b<nnn> · <gốc> · <chỗ> · processing`, chứ không phải một câu
 mô tả việc. `<gốc>` là token của `source_ref` trong phiếu, ví dụ `d009` cho
 DECISION-009 hoặc `i020` cho ISSUE-020, và bỏ ô này nếu phiếu không có
 `source_ref`. Phiếu `fast-pair` thì chỗ là `main` và bạn đặt được ngay; phiếu
-`fast`/`full` thì bạn chưa biết `e<k>` lúc dựng chip vì cây do `crew new` chọn,
+`fast`/`full` thì bạn chưa biết `e<k>` lúc mở phiên vì cây do `crew new` chọn,
 nên để executor tự sửa lại title ở bước 0 sau khi nó nhận cây.
 
 Phiếu `fast-pair` vẫn được một phiên riêng như mọi phiếu khác. Prompt của nó
@@ -225,9 +223,9 @@ phiên kế tiếp.
 
 **Chỗ rẽ và phiếu join mở bằng `crew wait`.** Tại chỗ rẽ, phiên mang chuỗi chỉ
 đi tiếp vào phiếu có số nhỏ nhất, nên các phiếu còn lại cần phiên riêng, và chúng
-chỉ mở được khi phiếu đứng trước đã gộp. Đừng dựng chip cho chúng sớm, vì
+chỉ mở được khi phiếu đứng trước đã gộp. Đừng mở phiên cho chúng sớm vì
 `crew new` sẽ từ chối và executor dừng lại. Hãy chạy lệnh dưới đây ở chế độ nền
-(`run_in_background`), rồi dựng chip cho từng phiếu theo lệnh nó in ra khi thoát:
+(`run_in_background`), rồi mở phiên cho từng phiếu theo lệnh nó in ra khi thoát:
 
 ```
 scripts/crew wait <phiếu đứng trước>
@@ -235,8 +233,8 @@ scripts/crew wait <phiếu đứng trước>
 
 Phiếu join (chờ nhiều chuỗi cùng xong) thì để trống `after_ref`, vì trỏ vào một
 chuỗi sẽ khiến phiên mang chuỗi đó nhận luôn phiếu join khi các chuỗi kia chưa
-xong. Chạy `scripts/crew wait <phiếu cuối của mỗi chuỗi>…` ở chế độ nền và dựng
-chip khi lệnh thoát. Lệnh đọc nhánh dev ở cây chính nên không cần `git fetch`.
+xong. Chạy `scripts/crew wait <phiếu cuối của mỗi chuỗi>…` ở chế độ nền và mở
+phiên khi lệnh thoát. Lệnh đọc nhánh dev ở cây chính nên không cần `git fetch`.
 Tiến trình nền thuộc về phiên planner, nên đóng phiên thì việc chờ cũng dừng. Khi
 quay lại, chỉ cần chạy lại lệnh: phiếu nào đã gộp thì nó báo ngay và thoát.
 

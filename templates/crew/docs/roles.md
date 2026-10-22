@@ -130,26 +130,33 @@ mũ hiện ra, và người đọc danh sách mới là thứ bắt được tr�
 `steward.md` và `navigator.md` bắt buộc chạy phép kiểm — hai vai ghi thẳng vào
 cây chính dùng chung; các vai khác mới dừng ở mức khai tên.
 
-## Nhóm sidebar — chỉ trong app desktop, và chỉ khi người dùng đã dùng nhóm
+## Nhóm sidebar — chỉ trong app desktop, chỉ phiên gốc, và chỉ khi người dùng đã dùng nhóm
 
-App desktop cho xếp phiên vào nhóm tự tạo. Kit không chạm được vào sidebar, nên
-việc này do chính phiên làm, theo đúng các bước sau:
+Executor do planner mở tự nằm ngay dưới planner trong sidebar, cùng nhóm với
+planner, mà không ai phải chuyển. App desktop vẽ mọi phiên do phiên khác mở thành
+một bậc dưới phiên gốc của cây, và từ chối chuyển riêng một phiên như thế sang
+nhóm khác (đo ngày 2026-10-17). Mục này chỉ dành cho phiên gốc, tức phiên người
+dùng tự mở.
 
-1. Chạy `scripts/crew name <vai> [<số phiếu>|<gốc>] --group`. Lệnh in một hoặc
-   hai tên nhóm, nhóm hợp nhất đứng đầu: nhóm của chủ đề (`<repo> · d009 …`),
-   rồi nhóm của project (`<repo>`).
-2. Liệt kê các nhóm đang có bằng công cụ của app, rồi chuyển **chính phiên này**
-   vào nhóm đầu tiên trong danh sách lệnh in ra mà đã tồn tại.
-3. Không nhóm nào tồn tại thì bỏ qua bước này. Đừng tạo nhóm project: nếu người
-   dùng đang xếp sidebar theo project, việc chuyển phiên vào nhóm sẽ bật cả
-   sidebar sang chế độ nhóm, và họ mất cách xếp theo project.
-4. Phiên đang được ghim thì để nguyên, vì chuyển vào nhóm sẽ làm nó mất ghim.
+1. Hỏi app thông tin của chính phiên này (công cụ đọc session với `self`). Phiên
+   có `parentSessionId` mà `detached` không phải `true` là phiên con: dừng ở đây
+   vì nó đã nằm trong nhóm của phiên gốc.
+2. Chạy `scripts/crew name <vai> --group`. Lệnh in tên nhóm project, tức `<repo>`.
+3. Liệt kê các nhóm đang có bằng công cụ của app. Nhóm project đã có thì chuyển
+   **chính phiên này** vào, chưa có thì bỏ qua bước này.
+4. Đừng tạo nhóm project. Nếu người dùng đang xếp sidebar theo project, việc
+   chuyển phiên vào nhóm sẽ bật cả sidebar sang chế độ nhóm, và họ mất cách xếp
+   theo project.
+5. Phiên đang được ghim thì để nguyên vì chuyển vào nhóm sẽ làm nó mất ghim.
 
-Chỉ planner chủ đề được tạo nhóm, và chỉ khi nhóm project đã có (`planner.md`).
-Việc xoá nhóm chủ đề thì chờ lệnh của người dùng, kể cả khi mọi phiếu đã `done`.
-Ngoài app, ví dụ trong terminal, không có công cụ nào cho việc này, nên bỏ qua
-toàn bộ mục này. Title và `crew status` vẫn là nguồn sự thật; nhóm chỉ là cách
-hiển thị.
+Kit không tạo, không đổi tên và không xoá nhóm nào. Từ 0.48.0 không còn nhóm chủ
+đề vì executor không chuyển riêng được vào nhóm đó. Executor do planner chủ đề
+mở nằm ngang hàng với planner chủ đề dưới phiên gốc nên chỉ token gốc trong
+title (`d009`) nối nó với planner chủ đề.
+
+Ngoài app, ví dụ trong terminal, không có công cụ nào cho việc này nên bỏ qua
+toàn bộ mục này. Title và `crew status` vẫn là căn cứ chính thức, còn nhóm và
+cây chỉ là cách app hiển thị.
 
 ## Steward và cây bút luật
 

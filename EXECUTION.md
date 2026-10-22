@@ -367,7 +367,7 @@ Four other keys were considered and dropped:
 |---|---|
 | a number per planner (`planner 1`, `planner 2`) | says nothing about the work; the user rejected it in as many words |
 | the kind of work (`techdebt`, `hotfix`, `ft/<name>`) | the user's own first scheme, dropped by the user: it still does not say what the planner is doing |
-| the app's parent link (`spawnedFrom`) | present on 40 of 40 chip-born executors, but it names the session that MADE the chip — with a coordinating planner making the chips, every executor points at the coordinator. It is also desktop-only and not readable from bash |
+| the app's parent link (`spawnedFrom`) | present on 40 of 40 chip-born executors, but it names the session that MADE the chip — with a coordinating planner making the chips, every executor points at the coordinator. It is also desktop-only and not readable from bash. Since 2026-10 the sidebar draws this link as a tree, but flat under the root (below), so it still cannot tell a subject planner's executors from the general planner's |
 | a `planner:` field in the ticket | typed by hand, and it names a session, which ends, instead of the work, which does not |
 
 A subject planner is worth opening only when its subject will produce more than
@@ -375,30 +375,49 @@ one ticket: across the same four repos, 53 tickets came from 49 source documents
 and only 3 of those produced more than one. Most Issues stay with the general
 planner, so the list grows by a planner per big subject, not per ticket.
 
-**Sidebar groups are a view, desktop only, and opt-in by the user's own
-sidebar.** The desktop app files sessions under custom groups, and only the model
-inside the app can move them — so `crew name … --group` prints the groups a
-session belongs in, subject's first, project's second, and the role files say
-what to do with them (`roles.md`, "Nhóm sidebar"). Three facts measured on the
-user's own sidebar on 2026-09-24 set the rules:
+**Sidebar groups are a view, desktop only, opt-in by the user's own sidebar, and
+for root sessions only.** The desktop app files sessions under custom groups, and
+only the model inside the app can move them — so `crew name … --group` prints the
+one group a root session belongs in, the project's, and `roles.md` ("Nhóm
+sidebar") says what to do with it. Facts measured on the user's own sidebar set
+the rules:
 
-- **Groups and the project view exclude each other.** Moving one session into a
-  group switched the whole sidebar from "by project" to "custom groups", every
-  ungrouped session fell into one bucket, and the user read it as "the others are
-  all gone". So a session joins a group only if that group already exists, and
-  the kit never creates a project group: the user who wants groups creates them,
-  and their existence is the opt-in. Only a subject planner creates a group — its
-  subject's — and only when its project group already exists.
-- **Group order is creation order**, and no tool reorders groups, so a subject
-  group created later lands at the bottom; the planner tells the user to drag it.
-- **A chip-born session appeared inside its parent's group without anyone moving
-  it** (one observation, BACKLOG-015 of long-wave-finder). The executor's own step
-  still moves it, because one observation is not a contract, and because the
-  parent that made the chip is not always the planner of the subject.
+- **Groups and the project view exclude each other** (2026-09-24). Moving one
+  session into a group switched the whole sidebar from "by project" to "custom
+  groups", every ungrouped session fell into one bucket, and the user read it as
+  "the others are all gone". So a session joins a group only if that group
+  already exists, and the kit never creates one: the user who wants groups
+  creates them, and their existence is the opt-in.
+- **A session another session opened is drawn under the ROOT of that tree**
+  (2026-10-17, three test sessions in docs-kit-sandbox). Every descendant sits one
+  level under the root, so a grandchild sits beside its own parent — as
+  long-wave-finder's `planner → planner · i040 → b057` already did — and in the
+  root's group, whatever folder it runs in. The tree shows the same way in
+  Ungrouped. An executor the planner opened is therefore already beside its
+  planner with no step at all; the parent link is `parentSessionId` with
+  `detached: false`, whether the session came from a chip, a `start_session` call
+  or a proposal card the user clicked.
+- **The app refuses to move a nested session alone** — "nested sessions move with
+  their parent". Moving the root moves the whole tree, and `detached` stays false.
+  So only a root session (no `parentSessionId`, or `detached: true`) runs the group
+  step; a child stops at its first line.
+- **A turn the user did not type cannot open a session directly.** A turn started
+  by another session's message, by the brief another session gave, or by an
+  automated event is refused a direct start and may only propose a card; the
+  session the user starts from that card is still a child of the proposer. The
+  refusal text names all three; only the brief case was tried, and a background
+  `crew wait` exiting is taken to be an automated event on the app's own wording.
+
+Until 0.48.0 a subject planner also created a group for its subject, and its
+executors moved themselves in at step 0. The third fact made that unreachable —
+the executors a subject group was made for cannot be moved into it — and when it
+was measured 11 subject groups across two repos stood empty. What links an
+executor to its subject planner now is the subject token in both titles, because
+the flat tree puts a subject planner's executors beside it rather than under it.
 
 Moving a pinned session into a group unpins it, so a pinned session is left where
-it is. The title and `crew status` stay the source of truth; a group is only how
-the desktop shows them.
+it is. The title and `crew status` stay the source of truth; groups and the tree
+are only how the desktop shows them.
 
 **It reads the session TITLE, and the difference is not cosmetic.** A session
 carries two labels: a `name` in the live entry `~/.claude/sessions/<pid>.json`,
@@ -1033,6 +1052,7 @@ does not exist, so one fault is reported once.
 | A `roadmap_owner` / `report_every_days` key | one writer is a rule, not a setting, and the cadence is derived from landed work (§6.1) |
 | Project groups made by the kit | measured once on the user's own sidebar: moving a session into a group flipped the whole sidebar out of its project view. A session joins a group only when the user already made it (§3) |
 | A hook that files sessions into groups | hooks run in bash, and the sidebar is reachable only from the model inside the desktop app; the hook would need a tool it cannot call |
+| Subject groups (0.42.0, dropped in 0.48.0) | the app draws a session another session opened under its tree's root and refuses to move it alone (measured 2026-10-17), so a subject group could never hold the executors it was made for; the flat tree plus the subject token in both titles does that job (§3) |
 | A hook that blocks a stale title | title-nag warns and never denies: a title is a label on work already done, so blocking a session from ending over one would cost more than the wrong label does (§12) |
 | Assigning a fork's other lanes | at a fork `crew done` continues into one successor and names the rest; who carries a second lane is the planner's call, like any other ticket, and a command that picked a session for it would be assigning work from a board |
 | A chain field the validator checks for shape | `after_ref:` is a `*_ref`, so check 1 already resolves it; a loop or an Issue in it is caught where it bites — `crew new` refuses the Issue, `crew status` names the loop — and the validator stays on document shape (STANDARD §7) |
